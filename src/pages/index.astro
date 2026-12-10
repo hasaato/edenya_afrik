@@ -179,7 +179,10 @@ const jsonLd = {
   .hero-product { position: relative; display: block; border-radius: 18px; overflow: hidden; background: #fff; }
   .hero-product :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .5s ease; }
   .hero-product:hover :global(img) { transform: scale(1.03); }
-  .hero-tag { position: absolute; left: 14px; right: 14px; bottom: 14px; background: rgba(255,255,255,.97); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; font-size: .85rem; }
+  .hero-product { border: 1px solid var(--line); }
+  .hero-tag { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 14px 16px; font-size: .85rem; border-top: 1px solid var(--line); }
+  .hero-tag-label { grid-column: 1 / -1; }
+  .hero-tag .price { justify-content: flex-end; }
   .hero-tag-label { font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-dark); }
   .hero-tag strong { font-family: var(--font-display); font-size: 1.05rem; }
   .hero-tag .price-now { font-size: 1.05rem; color: var(--brand-dark); }
