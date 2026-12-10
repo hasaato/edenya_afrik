@@ -146,7 +146,8 @@ export default async (req) => {
       await fetch(process.env.ORDER_WEBHOOK_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...order, items: items.map(({ purchase_price, ...i }) => i) }),
+        body: JSON.stringify({ ...order, saved, items: items.map(({ purchase_price, ...i }) => i) }),
+        signal: AbortSignal.timeout(8000),
       });
     } catch (e) {
       console.error('Webhook commande en échec', e);

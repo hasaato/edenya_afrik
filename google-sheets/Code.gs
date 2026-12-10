@@ -15,6 +15,12 @@
  *   3. Edenya-Afrik > Configurer : coller l'URL Supabase, la clé publique (anon) et le jeton
  *      (SQL : select value from settings where key = 'sheets_token';).
  *   4. Autoriser le script quand Google le demande.
+ *
+ * E-mail à chaque commande (facultatif) :
+ *   5. Déployer > Nouveau déploiement > Application Web. Exécuter en tant que : Moi.
+ *      Qui a accès : Tout le monde. Déployer, autoriser.
+ *   6. Edenya-Afrik > Activer les e-mails de commande : copier l’adresse affichée et la coller
+ *      dans Netlify, variable ORDER_WEBHOOK_URL, puis redéployer le site.
  */
 
 var SHEET_ORDERS = 'Commandes';
@@ -22,12 +28,17 @@ var SHEET_PRODUCTS = 'Produits';
 var SHEET_SUMMARY = 'Résumé';
 var SHEET_EXPENSES = 'Dépenses';
 var MONEY = '#,##0 "F"';
+var NOTIFY_EMAIL = 'mehintomarion503@gmail.com'; // destinataire des e-mails de commande
+var ADMIN_URL = 'https://edenya-afrik.netlify.app/admin';
+var DEFAULT_SUPABASE_URL = 'https://rzivwtxapzzlfhinbfnt.supabase.co';
+var DEFAULT_SUPABASE_KEY = 'sb_publishable_VSU1wuAAModQ37potKImVQ_rJZYHbEh';
 
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Edenya-Afrik')
     .addItem('Synchroniser maintenant', 'syncNow')
     .addItem('Configurer…', 'setup')
+    .addItem('Activer les e-mails de commande', 'showWebhookUrl')
     .addToUi();
 }
 
@@ -41,8 +52,8 @@ function setup() {
     var v = r.getResponseText().trim();
     if (v) props.setProperty(key, v);
   };
-  ask('URL du projet Supabase (https://xxxx.supabase.co)', 'SUPABASE_URL');
-  ask('Clé publique Supabase (anon / publishable)', 'SUPABASE_ANON_KEY');
+  if (!props.getProperty('SUPABASE_URL')) props.setProperty('SUPABASE_URL', DEFAULT_SUPABASE_URL);
+  if (!props.getProperty('SUPABASE_ANON_KEY')) props.setProperty('SUPABASE_ANON_KEY', DEFAULT_SUPABASE_KEY);
   ask('Jeton de synchronisation (table settings, clé sheets_token)', 'SHEETS_TOKEN');
 
   // Déclencheur automatique toutes les 10 minutes (un seul)
@@ -182,4 +193,57 @@ function syncNow() {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------------------------------------------------------------- E-mail à chaque commande
+function webhookKey_() {
+  var props = PropertiesService.getScriptProperties();
+  var k = props.getProperty('WEBHOOK_KEY');
+  if (!k) { k = Utilities.getUuid().replace(/-/g, ''); props.setProperty('WEBHOOK_KEY', k); }
+  return k;
+}
+
+function showWebhookUrl() {
+  var ui = SpreadsheetApp.getUi();
+  var base = ScriptApp.getService().getUrl();
+  if (!base) {
+    ui.alert('Déployez d’abord le script : Déployer > Nouveau déploiement > Application Web (Exécuter en tant que : Moi, Accès : Tout le monde).');
+    return;
+  }
+  ui.prompt('Adresse à coller dans Netlify (variable ORDER_WEBHOOK_URL)', base + '?key=' + webhookKey_(), ui.ButtonSet.OK);
+}
+
+function doPost(e) {
+  var key = e && e.parameter ? e.parameter.key : '';
+  if (!key || key !== PropertiesService.getScriptProperties().getProperty('WEBHOOK_KEY')) {
+    return ContentService.createTextOutput('refusé');
+  }
+  var o = JSON.parse(e.postData.contents);
+  var fmt = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' F'; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var lines = (o.items || []).map(function (i) {
+    return '<tr><td style="padding:6px 0">' + esc(i.product_name) + ' × ' + i.quantity + (i.free_units ? ' <span style="color:#1fa855">(' + i.free_units + ' offert)</span>' : '') +
+      '</td><td style="padding:6px 0;text-align:right">' + fmt(i.line_total) + '</td></tr>';
+  }).join('');
+  var wa = 'https://wa.me/' + String(o.phone).replace(/\D/g, '');
+  var html =
+    '<div style="font-family:Arial,sans-serif;max-width:520px;color:#16201e">' +
+    '<h2 style="color:#0e5a5f;margin:0 0 4px">Nouvelle commande ' + esc(o.reference) + '</h2>' +
+    '<p style="font-size:22px;font-weight:bold;margin:0 0 16px">' + fmt(o.total) + ' à encaisser</p>' +
+    '<table style="width:100%;border-collapse:collapse;border-top:1px solid #ddd;border-bottom:1px solid #ddd">' + lines + '</table>' +
+    '<p style="margin:16px 0 4px"><b>' + esc(o.customer_name) + '</b><br>' + esc(o.phone) + '<br>' +
+    esc(o.zone_label || o.zone) + ' — ' + esc(o.address) + '</p>' +
+    (o.note ? '<p style="color:#555">« ' + esc(o.note) + ' »</p>' : '') +
+    '<p style="margin-top:18px"><a href="tel:' + esc(o.phone) + '" style="background:#0e5a5f;color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none">Appeler</a> ' +
+    '<a href="' + wa + '" style="background:#1fa855;color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none">WhatsApp</a> ' +
+    '<a href="' + ADMIN_URL + '" style="color:#0e5a5f">Ouvrir l’admin</a></p>' +
+    (o.saved === false ? '<p style="color:#c0392b"><b>Attention :</b> cette commande n’a pas pu être enregistrée dans l’admin. Notez-la.</p>' : '') +
+    '</div>';
+  MailApp.sendEmail({
+    to: NOTIFY_EMAIL,
+    subject: '🛒 Commande ' + o.reference + ' — ' + fmt(o.total) + ' — ' + (o.zone_label || o.zone),
+    htmlBody: html,
+    name: 'Edenya-Afrik',
+  });
+  return ContentService.createTextOutput('ok');
 }

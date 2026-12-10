@@ -5,7 +5,7 @@ export const site = {
   tagline: 'Des produits utiles, payés à la livraison',
   description:
     "Edenya-Afrik : électroménager, cuisine, maison et bien-être au Bénin. Livraison gratuite à Cotonou et Abomey-Calavi, paiement à la réception.",
-  url: 'https://edenya-afrik.com',
+  url: 'https://edenya-afrik.netlify.app',
   currency: 'FCFA',
   country: 'Bénin',
   phoneDisplay: '+229 01 53 59 68 24',
