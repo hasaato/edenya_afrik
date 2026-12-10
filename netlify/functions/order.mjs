@@ -2,7 +2,8 @@
 // de la base, et l'enregistre dans Supabase (orders + order_items) avec le prix d'achat
 // et la part du livreur du moment (pour la comptabilité).
 // Variables d'environnement : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-// Facultatif : ORDER_WEBHOOK_URL (copie JSON de chaque commande, sert à l'e-mail de commande)
+// E-mail de commande : RESEND_API_KEY (+ facultatif ORDER_EMAIL_TO, par défaut l'e-mail de la boutique)
+// Facultatif : ORDER_WEBHOOK_URL (copie JSON de chaque commande vers Make, Zapier, n8n…)
 import seed from '../../src/data/seed-products.json' with { type: 'json' };
 
 const ZONES = new Set(['cotonou', 'calavi', 'porto-novo', 'ouidah', 'seme', 'autre']);
@@ -11,6 +12,49 @@ const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fcfa = (n) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} F`;
+const SITE = 'https://edenya-afrik.netlify.app';
+
+/** E-mail « nouvelle commande » envoyé à la boutique via Resend. */
+async function sendOrderEmail(order, items) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const to = process.env.ORDER_EMAIL_TO || 'mehintomarion503@gmail.com';
+  const tel = order.phone.replace(/^\+229(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5');
+  const rows = items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${esc(i.product_name)} × ${i.quantity}${i.free_units ? ` <span style="color:#1fa855">(${i.free_units} offert)</span>` : ''}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${fcfa(i.line_total)}</td></tr>`).join('');
+  const btn = (href, label, bg) => `<a href="${href}" style="display:inline-block;background:${bg};color:#fff;padding:11px 18px;border-radius:22px;text-decoration:none;font-weight:bold;margin:0 6px 8px 0">${label}</a>`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:540px;color:#16201e;font-size:15px;line-height:1.5">
+  <p style="margin:0;color:#e8772e;font-weight:bold">Nouvelle commande · à confirmer par téléphone</p>
+  <h2 style="margin:4px 0 2px;color:#0e5a5f">${esc(order.reference)}</h2>
+  <p style="font-size:24px;font-weight:bold;margin:0 0 14px">${fcfa(order.total)} <span style="font-size:14px;font-weight:normal;color:#555">à encaisser à la livraison</span></p>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:14px">${rows}</table>
+  <p style="margin:0 0 4px"><b>${esc(order.customer_name)}</b></p>
+  <p style="margin:0 0 4px">📞 <a href="tel:${esc(order.phone)}" style="color:#0e5a5f;font-weight:bold">${esc(tel)}</a></p>
+  <p style="margin:0 0 4px">📍 ${esc(order.zone_label || order.zone)} — ${esc(order.address)}</p>
+  ${order.note ? `<p style="margin:0 0 4px;color:#555">📝 « ${esc(order.note)} »</p>` : ''}
+  <p style="margin:18px 0 0">${btn(`tel:${esc(order.phone)}`, 'Appeler le client', '#0e5a5f')}${btn(`${SITE}/admin`, 'Ouvrir l’admin', '#e8772e')}</p>
+</div>`;
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: process.env.ORDER_EMAIL_FROM || 'Edenya-Afrik <onboarding@resend.dev>',
+        to: [to],
+        subject: `🛒 ${order.reference} — ${fcfa(order.total)} — ${order.zone_label || order.zone}`,
+        html,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error('E-mail de commande refusé', r.status, await r.text());
+    return r.ok;
+  } catch (e) {
+    console.error('E-mail de commande en échec', e);
+    return false;
+  }
+}
 
 function makeReference() {
   const d = new Date();
@@ -141,7 +185,7 @@ export default async (req) => {
     console.warn('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY non configurés : commande non enregistrée', reference);
   }
 
-  let notified = false;
+  let notified = await sendOrderEmail(order, items);
   if (process.env.ORDER_WEBHOOK_URL) {
     try {
       const w = await fetch(process.env.ORDER_WEBHOOK_URL, {
@@ -150,7 +194,7 @@ export default async (req) => {
         body: JSON.stringify({ ...order, saved, items: items.map(({ purchase_price, ...i }) => i) }),
         signal: AbortSignal.timeout(8000),
       });
-      notified = w.ok;
+      notified = notified || w.ok;
     } catch (e) {
       console.error('Webhook commande en échec', e);
     }
