@@ -1,11 +1,10 @@
-// Fonction Netlify : reçoit une commande, recalcule le total côté serveur
-// et l'enregistre dans Supabase (tables orders + order_items).
-// Variables d'environnement (Netlify > Site configuration > Environment variables) :
-//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-// Facultatif : ORDER_WEBHOOK_URL (reçoit une copie JSON de chaque commande, ex. Make/Zapier)
-import catalogJson from '../../src/data/catalog.json' with { type: 'json' };
+// Fonction Netlify : reçoit une commande, recalcule le total côté serveur avec les prix
+// de la base, et l'enregistre dans Supabase (orders + order_items) avec le prix d'achat
+// et la part du livreur du moment (pour la comptabilité).
+// Variables d'environnement : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+// Facultatif : ORDER_WEBHOOK_URL (copie JSON de chaque commande)
+import seed from '../../src/data/seed-products.json' with { type: 'json' };
 
-const CATALOG = catalogJson.products;
 const ZONES = new Set(['cotonou', 'calavi', 'porto-novo', 'ouidah', 'seme', 'autre']);
 
 const json = (status, body) =>
@@ -18,6 +17,23 @@ function makeReference() {
   const ymd = `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
   const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `ED-${ymd}-${rnd}`;
+}
+
+/** Prix et coûts des produits demandés : depuis Supabase si configuré, sinon fichier de départ. */
+async function loadCatalog(slugs, url, headers) {
+  if (!url) {
+    return Object.fromEntries(seed.filter((p) => slugs.includes(p.slug)).map((p) => [p.slug, { name: p.short_name, price: p.price, offer: p.offer, purchase: 0, delivery: 0 }]));
+  }
+  const list = slugs.map((s) => `"${s.replace(/"/g, '')}"`).join(',');
+  const r = await fetch(`${url}/rest/v1/products?select=slug,short_name,price,offer,active,product_costs(purchase_price,delivery_cost)&slug=in.(${encodeURIComponent(list)})`, { headers });
+  if (!r.ok) throw new Error(`products ${r.status}: ${await r.text()}`);
+  const rows = await r.json();
+  return Object.fromEntries(
+    rows.filter((p) => p.active).map((p) => {
+      const c = Array.isArray(p.product_costs) ? p.product_costs[0] : p.product_costs;
+      return [p.slug, { name: p.short_name, price: p.price, offer: p.offer, purchase: c?.purchase_price ?? 0, delivery: c?.delivery_cost ?? 0 }];
+    }),
+  );
 }
 
 export default async (req) => {
@@ -45,17 +61,50 @@ export default async (req) => {
   }
 
   const rawItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
-  const items = [];
+  const requested = [];
   for (const it of rawItems) {
-    const p = CATALOG[it?.slug];
     const qty = Math.trunc(Number(it?.qty));
-    if (!p || !(qty >= 1 && qty <= 20)) return json(422, { ok: false, error: 'items' });
-    const free = p.offer === 'buy2get1' ? Math.floor(qty / 3) : 0;
-    items.push({ product_slug: it.slug, product_name: p.name, unit_price: p.price, quantity: qty, free_units: free, line_total: (qty - free) * p.price });
+    if (typeof it?.slug !== 'string' || !/^[a-z0-9-]{1,120}$/.test(it.slug) || !(qty >= 1 && qty <= 20)) {
+      return json(422, { ok: false, error: 'items' });
+    }
+    requested.push({ slug: it.slug, qty });
   }
-  if (!items.length) return json(422, { ok: false, error: 'empty' });
+  if (!requested.length) return json(422, { ok: false, error: 'empty' });
+
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const headers = url && key ? { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' } : null;
+
+  let catalog;
+  try {
+    catalog = await loadCatalog(requested.map((r) => r.slug), headers ? url : null, headers);
+  } catch (e) {
+    console.error('Lecture du catalogue impossible', e);
+    return json(503, { ok: false, error: 'catalog' });
+  }
+
+  const items = [];
+  for (const r of requested) {
+    const p = catalog[r.slug];
+    if (!p) return json(422, { ok: false, error: 'items' });
+    const free = p.offer === 'buy2get1' ? Math.floor(r.qty / 3) : 0;
+    items.push({
+      product_slug: r.slug,
+      product_name: p.name,
+      unit_price: p.price,
+      quantity: r.qty,
+      free_units: free,
+      line_total: (r.qty - free) * p.price,
+      purchase_price: p.purchase,
+      _delivery: p.delivery,
+    });
+  }
 
   const subtotal = items.reduce((s, i) => s + i.line_total, 0);
+  // Une seule course de livreur par commande : on retient la part la plus élevée parmi les produits.
+  const deliveryCost = Math.max(0, ...items.map((i) => i._delivery));
+  items.forEach((i) => delete i._delivery);
+
   const reference = makeReference();
   const order = {
     reference,
@@ -67,18 +116,15 @@ export default async (req) => {
     note: note || null,
     subtotal,
     total: subtotal,
+    delivery_cost: deliveryCost,
     source: body.source === 'panier' ? 'panier' : 'express',
     status: 'nouvelle',
   };
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   let saved = false;
-
-  if (url && key) {
-    const headers = { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json', prefer: 'return=representation' };
+  if (headers) {
     try {
-      const r = await fetch(`${url}/rest/v1/orders`, { method: 'POST', headers, body: JSON.stringify(order) });
+      const r = await fetch(`${url}/rest/v1/orders`, { method: 'POST', headers: { ...headers, prefer: 'return=representation' }, body: JSON.stringify(order) });
       if (!r.ok) throw new Error(`orders ${r.status}: ${await r.text()}`);
       const [row] = await r.json();
       const r2 = await fetch(`${url}/rest/v1/order_items`, {
@@ -97,7 +143,11 @@ export default async (req) => {
 
   if (process.env.ORDER_WEBHOOK_URL) {
     try {
-      await fetch(process.env.ORDER_WEBHOOK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...order, items }) });
+      await fetch(process.env.ORDER_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...order, items: items.map(({ purchase_price, ...i }) => i) }),
+      });
     } catch (e) {
       console.error('Webhook commande en échec', e);
     }

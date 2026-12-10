@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard.astro';
 import TrustBar from '../components/TrustBar.astro';
 import Stars from '../components/Stars.astro';
 import Icon from '../components/Icon.astro';
-import { products, categories, byCategory, totalReviews, getProduct } from '../data/products';
+import { products, categories, byCategory, totalReviews, getProduct, imgProps } from '../data/products';
 import { site, formatPrice } from '../config';
 
 const hero = getProduct('projecteur-m300-4k-cinema-a-domicile-ultra-hd-gaming-films-and-football')!;
@@ -41,7 +41,7 @@ const jsonLd = {
         </div>
       </div>
       <a class="hero-product" href={`/products/${hero.slug}`}>
-        <Image src={hero.images[0]} alt={hero.imageAlts[0]} widths={[360, 560, 720]} sizes="(min-width: 900px) 480px, 92vw" loading="eager" fetchpriority="high" />
+        <Image {...imgProps(hero.images[0])} alt={hero.imageAlts[0]} widths={[360, 560, 720]} sizes="(min-width: 900px) 480px, 92vw" loading="eager" fetchpriority="high" />
         <div class="hero-tag">
           <span class="muted">Le plus demandé</span>
           <strong>{hero.shortName}</strong>
@@ -76,7 +76,7 @@ const jsonLd = {
           const first = byCategory(c.slug)[0];
           return (
             <a class="cat" href={`/collections/${c.slug}`}>
-              {first && <Image src={first.images[0]} alt="" widths={[200, 320]} sizes="(min-width: 900px) 260px, 45vw" />}
+              {first && <Image {...imgProps(first.images[0])} alt="" widths={[200, 320]} sizes="(min-width: 900px) 260px, 45vw" />}
               <div class="cat-body">
                 <strong>{c.name}</strong>
                 <span>{byCategory(c.slug).length} produit{byCategory(c.slug).length > 1 ? 's' : ''}</span>

@@ -2,14 +2,14 @@
 import { Image } from 'astro:assets';
 import Stars from './Stars.astro';
 import { formatPrice } from '../config';
-import { discountPct, type Product } from '../data/products';
+import { discountPct, type Product, imgProps } from '../data/products';
 interface Props { product: Product; eager?: boolean }
 const { product: p, eager = false } = Astro.props;
 const pct = discountPct(p);
 ---
 <article class="pcard">
   <a href={`/products/${p.slug}`} class="pcard-media" aria-label={p.shortName}>
-    <Image src={p.images[0]} alt={p.imageAlts[0]} widths={[240, 360, 480]} sizes="(min-width: 1060px) 280px, (min-width: 760px) 33vw, 50vw" loading={eager ? 'eager' : 'lazy'} />
+    <Image {...imgProps(p.images[0])} alt={p.imageAlts[0]} widths={[240, 360, 480]} sizes="(min-width: 1060px) 280px, (min-width: 760px) 33vw, 50vw" loading={eager ? 'eager' : 'lazy'} />
     <div class="pcard-tags">
       {pct > 0 && <span class="pill pill-accent">-{pct}%</span>}
       {p.offer && <span class="pill pill-brand">{p.offer.label}</span>}

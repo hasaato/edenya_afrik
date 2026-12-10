@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config';
-import { products } from '../data/products';
+import { products, imgProps } from '../data/products';
 import { getImage } from 'astro:assets';
 
 interface Props {
@@ -27,11 +27,11 @@ const catalogData = await Promise.all(
     price: p.price,
     compareAt: p.compareAt,
     offer: p.offer?.type,
-    image: (await getImage({ src: p.images[0], width: 160, height: 160, format: 'webp' })).src,
+    image: (await getImage({ ...imgProps(p.images[0]), width: 160, height: 160, format: 'webp' })).src,
     url: `/products/${p.slug}`,
   })),
 );
-const ogImage = image ?? (await getImage({ src: products[0].images[0], width: 1200, format: 'jpg' })).src;
+const ogImage = image ?? (await getImage({ ...imgProps(products[0].images[0]), width: 1200, format: 'jpg' })).src;
 const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>

@@ -5,7 +5,7 @@ import Stars from '../../components/Stars.astro';
 import Icon from '../../components/Icon.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import OrderFields from '../../components/OrderFields.astro';
-import { products, categories, discountPct, type Product } from '../../data/products';
+import { products, categories, discountPct, type Product, imgProps } from '../../data/products';
 import { site, formatPrice } from '../../config';
 
 export function getStaticPaths() {
@@ -15,7 +15,7 @@ const { product: p } = Astro.props as { product: Product };
 const cat = categories.find((c) => c.slug === p.category)!;
 const pct = discountPct(p);
 const related = products.filter((x) => x.slug !== p.slug).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
-const og = await getImage({ src: p.images[0], width: 1200, format: 'jpg' });
+const og = await getImage({ ...imgProps(p.images[0]), width: 1200, format: 'jpg' });
 const waText = `Bonjour Edenya-Afrik, je voudrais commander : ${p.shortName} (${formatPrice(p.price)}).`;
 
 const jsonLd = {
@@ -48,7 +48,7 @@ const jsonLd = {
       <div class="gallery-main" data-gallery tabindex="0" aria-label="Photos du produit">
         {p.images.map((im, i) => (
           <div class="slide" id={`photo-${i}`}>
-            <Image src={im} alt={p.imageAlts[i] ?? p.shortName} widths={[400, 640, 900]} sizes="(min-width: 960px) 560px, 100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+            <Image {...imgProps(im)} alt={p.imageAlts[i] ?? p.shortName} widths={[400, 640, 900]} sizes="(min-width: 960px) 560px, 100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
           </div>
         ))}
       </div>
@@ -57,7 +57,7 @@ const jsonLd = {
         <div class="thumbs" role="tablist" aria-label="Choisir une photo">
           {p.images.map((im, i) => (
             <button type="button" class="thumb" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Photo ${i + 1}`} data-thumb={i}>
-              <Image src={im} alt="" width={96} height={96} />
+              <Image {...imgProps(im)} alt="" width={96} height={96} />
             </button>
           ))}
         </div>
