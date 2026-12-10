@@ -43,7 +43,7 @@ const path = Astro.url.pathname;
     {categories.map((c) => <a href={`/collections/${c.slug}`}><span aria-hidden="true">{c.emoji}</span> {c.name}</a>)}
     <hr />
     <a href="/pages/shipping-delivery">Livraison</a>
-    <a href="/pages/return-policy">Retours & échanges</a>
+    <a href="/pages/return-policy">Retours</a>
     <a href="/pages/faq">Questions fréquentes</a>
     <a href="/pages/contact-us">Contact</a>
     <a class="btn btn-wa drawer-wa" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="wa" /> Écrire sur WhatsApp</a>

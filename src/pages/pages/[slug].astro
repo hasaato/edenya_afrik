@@ -9,7 +9,6 @@ const faq: [string, string][] = [
   ['Quand vais-je recevoir ma commande ?', 'Nous vous appelons pour confirmer, puis nous livrons en 24 h à Cotonou et Abomey-Calavi. Comptez 24 à 72 h pour les autres villes.'],
   ['La livraison est-elle payante ?', 'Elle est gratuite à Cotonou et Abomey-Calavi. Pour les autres villes, les frais vous sont annoncés au téléphone avant l’envoi : vous décidez en connaissance de cause.'],
   ['Livrez-vous hors du Bénin ?', 'Pas pour le moment. Écrivez-nous sur WhatsApp si vous êtes dans un pays voisin, nous étudierons votre demande.'],
-  ['Que faire si le produit est défectueux ?', 'Contactez-nous dans les 7 jours avec une photo du produit et votre numéro de commande. Nous vous le remplaçons sans frais.'],
   ['Faites-vous des prix pour les grandes quantités ?', 'Oui, de 10 à 20 % de remise selon les produits et les quantités. Contactez-nous sur WhatsApp.'],
 ];
 
@@ -18,7 +17,7 @@ const pages: Record<string, { title: string; description: string }> = {
   faq: { title: 'Questions fréquentes', description: 'Commande, livraison, paiement et retours : toutes les réponses.' },
   'about-us': { title: 'À propos d’Edenya-Afrik', description: 'Qui sommes-nous ?' },
   'shipping-delivery': { title: 'Livraison', description: 'Zones, délais et frais de livraison au Bénin.' },
-  'return-policy': { title: 'Retours & échanges', description: 'Notre politique de retour et d’échange.' },
+  'return-policy': { title: 'Retours', description: 'Notre politique de retour.' },
   'how-to-pay': { title: 'Commander et payer', description: 'Comment commander et payer à la livraison.' },
   'terms-and-conditions': { title: 'Conditions générales de vente', description: 'Conditions générales de vente Edenya-Afrik.' },
   confidentiality: { title: 'Politique de confidentialité', description: 'Comment nous utilisons vos données.' },
@@ -74,9 +73,7 @@ const jsonLd = slug === 'faq'
         <ul>
           <li><strong>Des produits testés</strong> avant d’être mis en vente.</li>
           <li><strong>Aucune avance</strong> : vous payez à la réception, après vérification.</li>
-          <li><strong>Une équipe joignable</strong> par téléphone et WhatsApp, qui vous rappelle pour chaque commande.</li>
-          <li><strong>Un échange</strong> si votre produit présente un défaut.</li>
-        </ul>
+          <li><strong>Une équipe joignable</strong> par téléphone et WhatsApp, qui vous rappelle pour chaque commande.</li>        </ul>
       </div>
     )}
 
@@ -97,12 +94,6 @@ const jsonLd = slug === 'faq'
       <div class="prose">
         <h2>Avant de payer</h2>
         <p>Vous pouvez ouvrir et vérifier votre colis devant le livreur. Si le produit ne correspond pas à la commande, vous le refusez et ne payez rien.</p>
-        <h2>Produit défectueux</h2>
-        <ul>
-          <li>Signalez-nous le problème dans les <strong>7 jours</strong> suivant la livraison, par WhatsApp ou par téléphone.</li>
-          <li>Envoyez une photo ou une vidéo du produit et votre numéro de commande.</li>
-          <li>Nous vous <strong>remplaçons le produit sans frais</strong>, ou nous vous remboursons s’il n’est plus disponible.</li>
-        </ul>
         <h2>Changement d’avis</h2>
         <p>Vous pouvez retourner un produit non utilisé, dans son emballage d’origine, dans les <strong>3 jours</strong> suivant la livraison. Les frais de retour restent alors à votre charge.</p>
         <h2>Non couvert</h2>
@@ -131,7 +122,7 @@ const jsonLd = slug === 'faq'
         <h2>Paiement</h2>
         <p>Le paiement se fait à la livraison, en espèces ou par Mobile Money.</p>
         <h2>Livraison, retours</h2>
-        <p>Voir nos pages <a href="/pages/shipping-delivery">Livraison</a> et <a href="/pages/return-policy">Retours & échanges</a>.</p>
+        <p>Voir nos pages <a href="/pages/shipping-delivery">Livraison</a> et <a href="/pages/return-policy">Retours</a>.</p>
       </div>
     )}
 
