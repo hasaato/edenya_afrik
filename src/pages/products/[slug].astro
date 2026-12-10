@@ -16,7 +16,6 @@ const cat = categories.find((c) => c.slug === p.category)!;
 const pct = discountPct(p);
 const related = products.filter((x) => x.slug !== p.slug).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
 const og = await getImage({ ...imgProps(p.images[0]), width: 1200, format: 'jpg' });
-const waText = `Bonjour Edenya-Afrik, je voudrais commander : ${p.shortName} (${formatPrice(p.price)}).`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -115,8 +114,8 @@ const jsonLd = {
         <button class="btn btn-primary btn-block" type="submit">Je commande – je paie à la livraison</button>
         <div class="order-alt">
           <button class="btn btn-ghost" type="button" data-add-qty={p.slug}><Icon name="cart" /> Ajouter au panier</button>
-          <a class="btn btn-wa" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener"><Icon name="wa" /> Via WhatsApp</a>
         </div>
+        <p class="call-note"><Icon name="phone" size={16} /> Après votre commande, nous vous appelons pour la confirmer.</p>
         <ul class="reassure">
           <li><Icon name="truck" size={18} /> Livraison gratuite à Cotonou & Calavi, en 24 h</li>
           <li><Icon name="shield" size={18} /> Vérifiez le produit avant de payer</li>
@@ -226,7 +225,8 @@ const jsonLd = {
   .order-total { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; margin: 4px 0 8px; border-top: 1px dashed var(--line); font-weight: 600; }
   .order-total strong { font-size: 1.3rem; color: var(--ink); }
   .free-note { margin: -6px 0 10px; color: var(--wa-dark); font-weight: 700; font-size: .9rem; }
-  .order-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .order-alt { display: grid; gap: 8px; margin-top: 10px; }
+  .call-note { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: .85rem; color: var(--muted); margin: 10px 0 0; }
   .order-alt .btn { min-height: 46px; padding: 0 10px; font-size: .9rem; }
   .reassure { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; font-size: .86rem; color: var(--muted); }
   .reassure li { display: flex; gap: 8px; align-items: center; }

@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.astro';
 import { site, deliveryZones } from '../../config';
 
 const faq: [string, string][] = [
-  ['Comment passer commande ?', 'Sur la page du produit, remplissez le formulaire « Commander maintenant » (nom, téléphone, ville, quartier) et validez. Vous pouvez aussi ajouter plusieurs produits au panier, ou nous écrire directement sur WhatsApp.'],
+  ['Comment passer commande ?', 'Sur la page du produit, remplissez le formulaire « Commander maintenant » (nom, téléphone, ville, quartier) et validez. Vous pouvez aussi ajouter plusieurs produits au panier. Nous vous appelons ensuite pour confirmer.'],
   ['Dois-je payer en avance ?', 'Non. Vous payez uniquement à la réception, après avoir vérifié votre colis devant le livreur.'],
   ['Quand vais-je recevoir ma commande ?', 'Nous vous appelons pour confirmer, puis nous livrons en 24 h à Cotonou et Abomey-Calavi. Comptez 24 à 72 h pour les autres villes.'],
   ['La livraison est-elle payante ?', 'Elle est gratuite à Cotonou et Abomey-Calavi. Pour les autres villes, les frais vous sont annoncés au téléphone avant l’envoi : vous décidez en connaissance de cause.'],
@@ -103,7 +103,7 @@ const jsonLd = slug === 'faq'
 
     {slug === 'how-to-pay' && (
       <div class="prose">
-        <h2>1. Commandez en ligne ou sur WhatsApp</h2>
+        <h2>1. Commandez en ligne</h2>
         <p>Remplissez le formulaire sur la page du produit ou passez par le panier. Pas de compte, pas de carte bancaire.</p>
         <h2>2. Nous vous appelons</h2>
         <p>Nous confirmons la commande, l’adresse et l’heure de livraison.</p>

@@ -33,7 +33,7 @@ const jsonLd = {
         <p class="lead">Électroménager, cuisine, maison et bien-être, sélectionnés et testés pour le quotidien. Aucune avance : vous vérifiez votre colis, puis vous payez.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="/collections">Voir les produits <Icon name="arrow" /></a>
-          <a class="btn btn-ghost" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="wa" /> Commander sur WhatsApp</a>
+          <a class="btn btn-ghost" href="#comment-commander">Comment commander ?</a>
         </div>
         <div class="hero-proof">
           <Stars rating={Math.round(avg * 10) / 10} size="1.05rem" />
@@ -88,12 +88,12 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section how">
+  <section class="section how" id="comment-commander">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Simple et sans risque</p><h2>Comment commander ?</h2></div></div>
       <ol class="steps">
         <li><span>1</span><div><strong>Choisissez votre produit</strong><p>Remplissez le formulaire en 30 secondes : nom, téléphone, ville. Pas de compte, pas de carte bancaire.</p></div></li>
-        <li><span>2</span><div><strong>Nous vous appelons</strong><p>Notre équipe confirme votre commande et l’heure de livraison par téléphone ou WhatsApp.</p></div></li>
+        <li><span>2</span><div><strong>Nous vous appelons</strong><p>Notre équipe confirme votre commande et l’heure de livraison par téléphone.</p></div></li>
         <li><span>3</span><div><strong>Vérifiez, puis payez</strong><p>Le livreur vous remet le colis. Vous contrôlez le produit et vous payez en espèces ou Mobile Money.</p></div></li>
       </ol>
     </div>

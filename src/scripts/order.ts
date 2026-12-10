@@ -1,5 +1,5 @@
 // Validation du formulaire et envoi de la commande.
-import { catalog, freeUnits, fmt } from './cart';
+import { catalog, freeUnits } from './cart';
 import { track } from './track';
 
 export type Customer = { name: string; phone: string; zone: string; zoneLabel: string; address: string; note?: string };
@@ -42,22 +42,6 @@ export function readCustomer(form: HTMLFormElement): Customer | null {
   return { name, phone: phone!, zone, zoneLabel: sel.options[sel.selectedIndex].text.split(' — ')[0], address, note: get('note') || undefined };
 }
 
-function summaryText(c: Customer, items: Item[], total: number, ref?: string) {
-  const cat = catalog();
-  const lines = items.map((i) => {
-    const free = freeUnits(cat[i.slug], i.qty);
-    return `• ${cat[i.slug].name} × ${i.qty}${free ? ` (dont ${free} offert)` : ''}`;
-  });
-  return [
-    `Bonjour Edenya-Afrik, je souhaite confirmer ma commande${ref ? ` n° ${ref}` : ''} :`,
-    ...lines,
-    `Total : ${fmt(total)} (paiement à la livraison)`,
-    `Nom : ${c.name}`,
-    `Téléphone : ${c.phone}`,
-    `Livraison : ${c.zoneLabel}, ${c.address}`,
-  ].join('\n');
-}
-
 export async function submitOrder(form: HTMLFormElement, items: Item[], source: 'express' | 'panier') {
   const customer = readCustomer(form);
   if (!customer || !items.length) return false;
@@ -70,29 +54,37 @@ export async function submitOrder(form: HTMLFormElement, items: Item[], source: 
 
   const cat = catalog();
   const total = items.reduce((s, i) => s + (i.qty - freeUnits(cat[i.slug], i.qty)) * cat[i.slug].price, 0);
-  let ref: string | undefined;
-  let saved = false;
+  const fail = (msg: string) => {
+    let box = form.querySelector<HTMLElement>("[data-order-err]");
+    if (!box) {
+      box = document.createElement("p");
+      box.className = "order-err";
+      box.dataset.orderErr = "";
+      box.setAttribute("role", "alert");
+      btn?.insertAdjacentElement("afterend", box);
+    }
+    box.textContent = msg;
+    if (btn && label) { btn.disabled = false; btn.innerHTML = label; }
+    return false;
+  };
+  let ref: string;
   try {
-    const res = await fetch('/api/order', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ customer, items, source, website: (form.elements.namedItem('website') as HTMLInputElement | null)?.value || '' }),
+    const res = await fetch("/api/order", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ customer, items, source, website: (form.elements.namedItem("website") as HTMLInputElement | null)?.value || "" }),
     });
     const data = await res.json().catch(() => ({}));
-    if (res.ok && data.ok) {
-      ref = data.reference;
-      saved = !!data.saved;
-    }
+    if (!res.ok || !data.ok) return fail("Votre commande n’a pas pu être envoyée. Vérifiez vos informations et réessayez dans un instant.");
+    ref = data.reference;
   } catch {
-    /* réseau indisponible : on passe par WhatsApp */
+    return fail("Connexion internet instable : votre commande n’est pas partie. Réessayez dans un instant.");
   }
 
-  track('Purchase', { value: total, currency: 'XOF', content_ids: items.map((i) => i.slug), num_items: items.length });
-  const message = summaryText(customer, items, total, ref);
+  track("Purchase", { value: total, currency: "XOF", content_ids: items.map((i) => i.slug), num_items: items.length });
   try {
-    sessionStorage.setItem('edenya_last_order', JSON.stringify({ ref, saved, total, message, name: customer.name.split(' ')[0], zone: customer.zoneLabel }));
+    sessionStorage.setItem("edenya_last_order", JSON.stringify({ ref, total, phone: customer.phone, name: customer.name.split(" ")[0], zone: customer.zoneLabel }));
   } catch {}
-  if (btn && label) btn.innerHTML = label;
-  location.href = '/merci';
+  location.href = "/merci";
   return true;
 }

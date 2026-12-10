@@ -77,19 +77,11 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <slot />
     </main>
     <Footer />
-    {!hideWhatsapp && (
-      <a class="wa-fab" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Bonjour Edenya-Afrik, j’ai une question.')}`} target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp">
-        <Icon name="wa" size={30} />
-      </a>
-    )}
     <div class="toast" role="status" aria-live="polite" hidden data-toast></div>
     <script>
       import '../scripts/add-to-cart';
     </script>
     <style>
-      .wa-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 45; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: #fff; box-shadow: 0 8px 20px rgba(31, 168, 85, .4); }
-      :global(body.has-sticky) .wa-fab { bottom: calc(92px + env(safe-area-inset-bottom)); }
-      @media (min-width: 900px) { :global(body.has-sticky) .wa-fab { bottom: 24px; } }
       .toast { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); z-index: 70; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: center; font-weight: 600; width: max-content; max-width: calc(100vw - 32px); }
       .toast[hidden] { display: none; }
       :global(.toast a) { color: #ffd2b3; text-decoration: underline; white-space: nowrap; }

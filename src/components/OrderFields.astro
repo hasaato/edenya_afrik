@@ -11,7 +11,7 @@ const id = (s: string) => `${idPrefix}-${s}`;
   <span class="err" data-err="name"></span>
 </div>
 <div class="field">
-  <label for={id('phone')}>Numéro de téléphone (WhatsApp de préférence)</label>
+  <label for={id('phone')}>Numéro de téléphone (nous vous appelons pour confirmer)</label>
   <div class="phone-row">
     <span class="prefix">+229</span>
     <input class="input" id={id('phone')} name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="01 XX XX XX XX" maxlength="16" />

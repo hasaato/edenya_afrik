@@ -2,7 +2,7 @@
 // de la base, et l'enregistre dans Supabase (orders + order_items) avec le prix d'achat
 // et la part du livreur du moment (pour la comptabilité).
 // Variables d'environnement : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-// Facultatif : ORDER_WEBHOOK_URL (copie JSON de chaque commande)
+// Facultatif : ORDER_WEBHOOK_URL (copie JSON de chaque commande, sert à l'e-mail de commande)
 import seed from '../../src/data/seed-products.json' with { type: 'json' };
 
 const ZONES = new Set(['cotonou', 'calavi', 'porto-novo', 'ouidah', 'seme', 'autre']);
@@ -141,19 +141,23 @@ export default async (req) => {
     console.warn('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY non configurés : commande non enregistrée', reference);
   }
 
+  let notified = false;
   if (process.env.ORDER_WEBHOOK_URL) {
     try {
-      await fetch(process.env.ORDER_WEBHOOK_URL, {
+      const w = await fetch(process.env.ORDER_WEBHOOK_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...order, saved, items: items.map(({ purchase_price, ...i }) => i) }),
         signal: AbortSignal.timeout(8000),
       });
+      notified = w.ok;
     } catch (e) {
       console.error('Webhook commande en échec', e);
     }
   }
 
+  // Commande perdue si elle n'est ni enregistrée ni envoyée par e-mail : le client doit réessayer.
+  if (!saved && !notified) return json(503, { ok: false, error: 'unavailable' });
   return json(200, { ok: true, reference, saved, total: subtotal });
 };
 
