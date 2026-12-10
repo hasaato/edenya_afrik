@@ -31,7 +31,7 @@ const catalogData = await Promise.all(
     url: `/products/${p.slug}`,
   })),
 );
-const ogImage = image ?? (await getImage({ ...imgProps(products[0].images[0]), width: 1200, format: 'jpg' })).src;
+const ogImage = image ?? (products[0] ? (await getImage({ ...imgProps(products[0].images[0]), width: 1200, format: 'jpg' })).src : '/favicon.svg');
 const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
@@ -55,7 +55,7 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
     {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
     <script id="catalog" type="application/json" set:html={JSON.stringify(catalogData)} />
     {site.metaPixelId && (

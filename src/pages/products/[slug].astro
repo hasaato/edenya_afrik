@@ -192,7 +192,7 @@ const jsonLd = {
   .pdp { display: grid; gap: 24px; padding-top: 14px; }
   @media (min-width: 960px) { .pdp { grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: start; } .gallery { position: sticky; top: 84px; } }
   .gallery { position: relative; min-width: 0; }
-  .gallery-main { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 20px; background: #f3eee6; scrollbar-width: none; }
+  .gallery-main { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 16px; background: var(--soft); scrollbar-width: none; }
   .gallery-main::-webkit-scrollbar { display: none; }
   .slide { scroll-snap-align: center; aspect-ratio: 1; }
   .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
@@ -206,19 +206,19 @@ const jsonLd = {
   .info h1 { font-size: clamp(1.45rem, 3.4vw, 2rem); margin-bottom: 8px; }
   .promise { color: var(--muted); font-size: 1.02rem; }
   .big-price { margin: 8px 0 14px; align-items: center; }
-  .big-price .price-now { font-size: 1.9rem; color: var(--accent-dark); }
+  .big-price .price-now { font-size: 1.9rem; color: var(--brand-dark); }
   .big-price .price-was { font-size: 1.05rem; }
   .offer-box { display: flex; gap: 10px; align-items: flex-start; background: var(--brand-soft); color: var(--brand-dark); padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: .93rem; }
   .highlights { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
   .highlights li { display: flex; gap: 8px; align-items: flex-start; }
   .highlights :global(svg) { color: var(--wa); flex: none; margin-top: 3px; }
-  .order { padding: 18px; border: 2px solid var(--accent); scroll-margin-top: 84px; }
+  .order { padding: 20px; border: 1px solid var(--line); background: var(--soft); scroll-margin-top: 84px; }
   .order-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .order-head h2 { font-size: 1.2rem; margin: 0; }
   .cod { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--brand); background: var(--brand-soft); padding: 4px 10px; border-radius: 999px; }
   .qty-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 600; }
   .bundles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-  .bundle { position: relative; display: grid; gap: 2px; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; text-align: left; }
+  .bundle { position: relative; display: grid; gap: 2px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; text-align: left; }
   .bundle[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-soft); }
   .bundle span { color: var(--muted); font-size: .88rem; }
   .bundle em { position: absolute; top: -10px; right: 8px; font-style: normal; font-size: .7rem; font-weight: 800; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; }
@@ -236,7 +236,7 @@ const jsonLd = {
   .details h3 { margin-top: 28px; }
   .specs { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
   .specs div { display: grid; grid-template-columns: 40% 1fr; gap: 12px; padding: 10px 14px; }
-  .specs div:nth-child(odd) { background: #faf7f1; }
+  .specs div:nth-child(odd) { background: var(--soft); }
   .specs dt { font-weight: 600; }
   .specs dd { margin: 0; color: var(--muted); }
   .inbox { list-style: none; padding: 0; display: grid; gap: 6px; }
@@ -245,7 +245,7 @@ const jsonLd = {
   .rating-summary { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   .rating-summary .big { font-size: 2.6rem; font-weight: 800; }
   .rating-summary div { display: grid; }
-  .rev { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .rev { background: var(--soft); border-radius: 12px; padding: 16px; margin-bottom: 10px; }
   .rev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .rev-place { font-size: .8rem; }
   .rev p { margin: 6px 0 0; }

@@ -109,3 +109,6 @@ export const discountPct = (p: Product) =>
 export const totalReviews = products.reduce((n, p) => n + p.reviews.length, 0);
 /** Propriétés à passer à <Image> / getImage selon que la photo est locale ou distante. */
 export const imgProps = (src: ImageSrc) => (typeof src === 'string' ? { src, inferSize: true } : { src });
+
+/** Catégories qui ont au moins un produit en ligne (menus, accueil). */
+export const shownCategories = categories.filter((c) => byCategory(c.slug).length > 0);

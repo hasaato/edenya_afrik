@@ -2,10 +2,11 @@
 import { Image } from 'astro:assets';
 import Stars from './Stars.astro';
 import { formatPrice } from '../config';
-import { discountPct, type Product, imgProps } from '../data/products';
+import { discountPct, type Product, imgProps, categories } from '../data/products';
 interface Props { product: Product; eager?: boolean }
 const { product: p, eager = false } = Astro.props;
 const pct = discountPct(p);
+const cat = categories.find((c) => c.slug === p.category);
 ---
 <article class="pcard">
   <a href={`/products/${p.slug}`} class="pcard-media" aria-label={p.shortName}>
@@ -16,26 +17,29 @@ const pct = discountPct(p);
     </div>
   </a>
   <div class="pcard-body">
-    <Stars rating={p.rating} count={p.reviews.length} size=".85rem" />
+    {cat && <span class="pcard-cat">{cat.name}</span>}
     <h3><a href={`/products/${p.slug}`}>{p.shortName}</a></h3>
     <div class="price">
       <span class="price-now">{formatPrice(p.price)}</span>
       {p.compareAt && <span class="price-was">{formatPrice(p.compareAt)}</span>}
     </div>
-    <button class="btn btn-dark pcard-add" type="button" data-add={p.slug}>Ajouter au panier</button>
+    {p.reviews.length > 0 && <Stars rating={p.rating} count={p.reviews.length} size=".8rem" />}
+    <button class="btn btn-ghost pcard-add" type="button" data-add={p.slug}>+ Ajouter au panier</button>
   </div>
 </article>
 <style>
-  .pcard { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; }
-  .pcard:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 16px 32px rgba(21, 33, 31, .1); }
-  .pcard-media { position: relative; aspect-ratio: 1; background: #f3eee6; }
-  .pcard-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .pcard-tags { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .pcard-body { display: flex; flex-direction: column; gap: 6px; padding: 12px; flex: 1; }
-  .pcard-body h3 { font-size: .98rem; margin: 0; line-height: 1.3; }
+  .pcard { display: flex; flex-direction: column; }
+  .pcard-media { position: relative; aspect-ratio: 1; background: var(--soft); border-radius: var(--radius); overflow: hidden; }
+  .pcard-media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .pcard:hover .pcard-media :global(img) { transform: scale(1.03); }
+  .pcard-tags { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pcard-body { display: flex; flex-direction: column; gap: 5px; padding: 12px 2px 0; flex: 1; }
+  .pcard-cat { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .pcard-body h3 { font-family: var(--font); font-size: .95rem; font-weight: 600; margin: 0; line-height: 1.35; letter-spacing: 0; }
   .pcard-body h3 a:hover { color: var(--brand); }
-  .pcard-body .price-now { font-size: 1.05rem; }
-  .pcard-body .price-was { font-size: .82rem; }
-  .pcard-add { margin-top: auto; min-height: 42px; font-size: .88rem; padding: 0 12px; }
+  .pcard-body .price-now { font-size: 1.02rem; color: var(--brand-dark); }
+  .pcard-body .price-was { font-size: .8rem; }
+  .pcard-add { margin-top: auto; min-height: 42px; font-size: .86rem; padding: 0 12px; }
+  .pcard-body :global(.stars) { margin-bottom: 4px; }
   @media (max-width: 420px) { .pcard-body :global(.stars span:last-child) { display: none; } }
 </style>

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import TrustBar from '../../components/TrustBar.astro';
-import { products, categories, byCategory, type Category } from '../../data/products';
+import { products, categories, shownCategories, byCategory, type Category } from '../../data/products';
 
 export function getStaticPaths() {
   return [
@@ -21,11 +21,18 @@ const list = cat.slug === 'meilleurs-produits' ? products : byCategory(cat.slug)
     <p class="muted">{cat.blurb}</p>
     <nav class="chips" aria-label="Catégories">
       <a class="chip" href="/collections">Tout</a>
-      {categories.map((c) => (
+      {shownCategories.map((c) => (
         <a class:list={['chip', { active: c.slug === cat.slug }]} href={`/collections/${c.slug}`} aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.short} <span>{byCategory(c.slug).length}</span></a>
       ))}
     </nav>
   </div>
-  <div class="wrap"><div class="grid grid-4">{list.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div></div>
+  <div class="wrap">
+    {list.length
+      ? <div class="grid grid-4">{list.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div>
+      : <div class="empty"><p><strong>De nouveaux produits arrivent bientôt dans cette catégorie.</strong></p><a class="btn btn-primary" href="/collections">Voir tous les produits</a></div>}
+  </div>
   <TrustBar />
 </Base>
+<style>
+  .empty { text-align: center; padding: 48px 16px; background: var(--soft); border-radius: var(--radius); }
+</style>
