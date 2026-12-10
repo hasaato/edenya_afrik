@@ -51,7 +51,7 @@ npm run build    # génère dist/
 
 ### 1. Supabase
 1. Créer un projet Supabase.
-2. SQL Editor → exécuter `supabase/migrations/20261210000000_init.sql`, puis `supabase/seed.sql` (les 6 produits actuels).
+2. SQL Editor → exécuter `supabase/migrations/20261210000000_init.sql`, puis `supabase/migrations/20261210000001_grants.sql` et `supabase/seed.sql` (les 6 produits actuels).
 3. Authentication → Sign In / Providers : **désactiver « Allow new users to sign up »**. Puis Users → Add user : votre e-mail + mot de passe.
 4. SQL Editor : `insert into admins(email) values ('votre-email@exemple.com');` (en minuscules).
 5. Authentication → URL Configuration : Site URL = l’adresse du site (pour l’e-mail « mot de passe oublié »).
