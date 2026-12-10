@@ -1,0 +1,25 @@
+---
+interface Props { light?: boolean }
+const { light = false } = Astro.props;
+---
+<span class:list={['logo', { light }]}>
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+    <g fill="currentColor">
+      <path d="M16 2c2.2 4 2.2 8 0 12-2.2-4-2.2-8 0-12z" />
+      <path d="M16 30c-2.2-4-2.2-8 0-12 2.2 4 2.2 8 0 12z" />
+      <path d="M2 16c4-2.2 8-2.2 12 0-4 2.2-8 2.2-12 0z" />
+      <path d="M30 16c-4 2.2-8 2.2-12 0 4-2.2 8-2.2 12 0z" />
+      <path d="M6.1 6.1c4.4 1.2 7.2 4 8.4 8.4-4.4-1.2-7.2-4-8.4-8.4z" opacity=".55" />
+      <path d="M25.9 25.9c-4.4-1.2-7.2-4-8.4-8.4 4.4 1.2 7.2 4 8.4 8.4z" opacity=".55" />
+      <path d="M25.9 6.1c-1.2 4.4-4 7.2-8.4 8.4 1.2-4.4 4-7.2 8.4-8.4z" opacity=".55" />
+      <path d="M6.1 25.9c1.2-4.4 4-7.2 8.4-8.4-1.2 4.4-4 7.2-8.4 8.4z" opacity=".55" />
+    </g>
+  </svg>
+  <span class="word">Edenya<span class="dash">-</span>Afrik</span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--brand); }
+  .word { font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; color: var(--ink); }
+  .dash { color: var(--accent); }
+  .light, .light .word { color: #fff; }
+</style>

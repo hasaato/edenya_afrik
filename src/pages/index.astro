@@ -1,0 +1,171 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import TrustBar from '../components/TrustBar.astro';
+import Stars from '../components/Stars.astro';
+import Icon from '../components/Icon.astro';
+import { products, categories, byCategory, totalReviews, getProduct } from '../data/products';
+import { site, formatPrice } from '../config';
+
+const hero = getProduct('projecteur-m300-4k-cinema-a-domicile-ultra-hd-gaming-films-and-football')!;
+const featured = products.filter((p) => p.featured);
+const avg = products.reduce((s, p) => s + p.rating * p.reviews.length, 0) / totalReviews;
+const reviews = products.flatMap((p) => p.reviews.filter((r) => r.rating === 5).slice(0, 2).map((r) => ({ ...r, product: p })));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'OnlineStore',
+  name: site.name,
+  url: site.url,
+  telephone: site.phoneTel,
+  areaServed: 'BJ',
+  currenciesAccepted: 'XOF',
+  paymentAccepted: 'Cash on delivery',
+};
+---
+<Base jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Livré chez vous au Bénin</p>
+        <h1>Le bon produit, livré en 24 h.<br /><span>Vous payez à la réception.</span></h1>
+        <p class="lead">Électroménager, cuisine, maison et bien-être, sélectionnés et testés pour le quotidien. Aucune avance : vous vérifiez votre colis, puis vous payez.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/collections">Voir les produits <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="wa" /> Commander sur WhatsApp</a>
+        </div>
+        <div class="hero-proof">
+          <Stars rating={Math.round(avg * 10) / 10} size="1.05rem" />
+          <span><strong>{avg.toFixed(1).replace('.', ',')}/5</strong> sur {totalReviews} avis clients</span>
+        </div>
+      </div>
+      <a class="hero-product" href={`/products/${hero.slug}`}>
+        <Image src={hero.images[0]} alt={hero.imageAlts[0]} widths={[360, 560, 720]} sizes="(min-width: 900px) 480px, 92vw" loading="eager" fetchpriority="high" />
+        <div class="hero-tag">
+          <span class="muted">Le plus demandé</span>
+          <strong>{hero.shortName}</strong>
+          <span class="price"><span class="price-now">{formatPrice(hero.price)}</span>{hero.compareAt && <span class="price-was">{formatPrice(hero.compareAt)}</span>}</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <TrustBar />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Nos meilleures ventes</p>
+          <h2>Les produits que nos clients adorent</h2>
+        </div>
+        <a href="/collections" class="link-more">Tout voir <Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="grid grid-4">
+        {featured.map((p, i) => <ProductCard product={p} eager={i < 2} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section cats-section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Catégories</p><h2>Trouvez ce qu’il vous faut</h2></div></div>
+      <div class="cats">
+        {categories.map((c) => {
+          const first = byCategory(c.slug)[0];
+          return (
+            <a class="cat" href={`/collections/${c.slug}`}>
+              {first && <Image src={first.images[0]} alt="" widths={[200, 320]} sizes="(min-width: 900px) 260px, 45vw" />}
+              <div class="cat-body">
+                <strong>{c.name}</strong>
+                <span>{byCategory(c.slug).length} produit{byCategory(c.slug).length > 1 ? 's' : ''}</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section how">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Simple et sans risque</p><h2>Comment commander ?</h2></div></div>
+      <ol class="steps">
+        <li><span>1</span><div><strong>Choisissez votre produit</strong><p>Remplissez le formulaire en 30 secondes : nom, téléphone, ville. Pas de compte, pas de carte bancaire.</p></div></li>
+        <li><span>2</span><div><strong>Nous vous appelons</strong><p>Notre équipe confirme votre commande et l’heure de livraison par téléphone ou WhatsApp.</p></div></li>
+        <li><span>3</span><div><strong>Vérifiez, puis payez</strong><p>Le livreur vous remet le colis. Vous contrôlez le produit et vous payez en espèces ou Mobile Money.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Ils nous font confiance</p><h2>Ce que disent nos clients</h2></div></div>
+      <div class="reviews" tabindex="0" aria-label="Avis clients">
+        {reviews.map((r) => (
+          <figure class="review">
+            <Stars rating={r.rating} size=".9rem" />
+            <blockquote>« {r.text} »</blockquote>
+            <figcaption><strong>{r.name}</strong>{r.place && <span> · {r.place}</span>}<a href={`/products/${r.product.slug}`}>{r.product.shortName}</a></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Une question avant de commander ?</h2>
+          <p>Notre équipe vous répond sur WhatsApp, du lundi au samedi.</p>
+        </div>
+        <a class="btn btn-wa" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="wa" /> Discuter sur WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: 28px 0 8px; }
+  .hero-grid { display: grid; gap: 28px; align-items: center; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.1fr .9fr; gap: 48px; padding: 24px 16px; } .hero { padding-top: 32px; } }
+  .hero h1 { font-size: clamp(1.9rem, 5.2vw, 3.1rem); line-height: 1.08; margin-bottom: 14px; }
+  .hero h1 span { color: var(--brand); }
+  .lead { font-size: 1.05rem; color: var(--muted); max-width: 52ch; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 18px; }
+  @media (max-width: 480px) { .hero-cta .btn { width: 100%; } }
+  .hero-proof { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .92rem; }
+  .hero-product { position: relative; display: block; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); background: #222; }
+  .hero-product :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .hero-tag { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(255,255,255,.96); border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; font-size: .85rem; }
+  .hero-tag strong { font-size: 1.02rem; }
+  .hero-tag .price-now { font-size: 1.1rem; color: var(--accent-dark); }
+  .link-more { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+  .cats-section { padding-top: 0; }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (min-width: 900px) { .cats { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
+  .cat { position: relative; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4/5; background: var(--brand); color: #fff; box-shadow: var(--shadow); }
+  .cat :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+  .cat:hover :global(img) { transform: scale(1.04); }
+  .cat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 40, 40, .85), rgba(10, 40, 40, 0) 55%); }
+  .cat-body { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 12px; display: grid; }
+  .cat-body strong { font-size: 1.02rem; }
+  .cat-body span { font-size: .8rem; opacity: .85; }
+  .how { background: var(--brand-soft); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+  .steps li { display: flex; gap: 14px; background: #fff; border-radius: var(--radius); padding: 18px; }
+  .steps li > span { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  .steps p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+  .reviews { display: grid; grid-auto-flow: column; grid-auto-columns: min(82vw, 340px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .review { scroll-snap-align: start; margin: 0; background: #fff; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+  .review blockquote { margin: 0; flex: 1; }
+  .review figcaption { font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 0; }
+  .review figcaption strong { color: var(--ink); }
+  .review figcaption a { width: 100%; color: var(--brand); font-weight: 600; }
+  .cta-band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; background: var(--brand); color: #fff; border-radius: 22px; padding: 28px; }
+  .cta-band h2 { margin-bottom: 4px; }
+  .cta-band p { margin: 0; opacity: .85; }
+</style>

@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import OrderFields from '../components/OrderFields.astro';
+---
+<Base title="Votre panier" noindex>
+  <div class="wrap page-head"><h1>Votre panier</h1></div>
+
+  <div class="wrap" data-empty hidden>
+    <div class="empty card">
+      <Icon name="cart" size={40} />
+      <h2>Votre panier est vide</h2>
+      <p class="muted">Découvrez nos produits et commandez en quelques secondes.</p>
+      <a class="btn btn-primary" href="/collections">Voir les produits</a>
+    </div>
+  </div>
+
+  <div class="wrap checkout" data-full hidden>
+    <section aria-label="Articles">
+      <ul class="lines" data-lines></ul>
+      <a href="/collections" class="continue">← Continuer mes achats</a>
+    </section>
+
+    <form class="card co-form" novalidate data-checkout>
+      <h2>Vos informations de livraison</h2>
+      <p class="muted small">Pas de compte à créer, pas de paiement en ligne. Nous vous appelons pour confirmer.</p>
+      <OrderFields idPrefix="c" />
+      <div class="field">
+        <label for="c-note">Précision (facultatif)</label>
+        <input class="input" id="c-note" name="note" maxlength="200" placeholder="Ex. : livrer après 17 h" />
+      </div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+      <dl class="sum">
+        <div><dt>Sous-total</dt><dd data-subtotal></dd></div>
+        <div><dt>Livraison</dt><dd data-shipping>Gratuite à Cotonou & Calavi</dd></div>
+        <div class="save" data-save-row><dt>Vos économies</dt><dd data-savings></dd></div>
+        <div class="total"><dt>Total à payer à la livraison</dt><dd data-total></dd></div>
+      </dl>
+      <button class="btn btn-primary btn-block" type="submit">Valider ma commande</button>
+      <p class="reassure"><Icon name="shield" size={18} /> Vous vérifiez le colis avant de payer.</p>
+    </form>
+  </div>
+</Base>
+
+<style>
+  .empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 40px 20px; color: var(--brand); }
+  .empty h2, .empty p { color: var(--ink); margin: 0; }
+  .empty .btn { margin-top: 12px; }
+  .checkout { display: grid; gap: 24px; }
+  @media (min-width: 960px) { .checkout { grid-template-columns: 1.2fr 1fr; align-items: start; gap: 36px; } .co-form { position: sticky; top: 84px; } }
+  .lines { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  :global(.line) { display: grid; grid-template-columns: 80px 1fr; gap: 12px; background: #fff; padding: 12px; border-radius: var(--radius); box-shadow: var(--shadow); }
+  :global(.line img) { width: 80px; height: 80px; object-fit: cover; border-radius: 10px; }
+  :global(.line-top) { display: flex; justify-content: space-between; gap: 8px; }
+  :global(.line-top a) { font-weight: 700; }
+  :global(.line-bottom) { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+  :global(.line .qty button) { width: 38px; height: 38px; }
+  :global(.line .rm) { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 4px; }
+  :global(.line .free) { color: var(--wa-dark); font-size: .82rem; font-weight: 700; }
+  :global(.line .hint-offer) { color: var(--brand); font-size: .8rem; }
+  .continue { display: inline-block; margin-top: 14px; font-weight: 600; color: var(--brand); }
+  .co-form { padding: 20px; }
+  .co-form h2 { font-size: 1.2rem; margin-bottom: 4px; }
+  .small { font-size: .88rem; }
+  .sum { margin: 8px 0 16px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .sum div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .sum dt { color: var(--muted); }
+  .sum dd { margin: 0; font-weight: 600; text-align: right; }
+  .sum .save dd { color: var(--wa-dark); }
+  .sum .total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+  .sum .total dt { color: var(--ink); font-weight: 700; }
+  .sum .total dd { font-size: 1.3rem; font-weight: 800; }
+  .reassure { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 12px 0 0; font-size: .85rem; color: var(--muted); }
+</style>
+
+<script>
+  import { totals, setQty, remove, fmt } from '../scripts/cart';
+  import { submitOrder } from '../scripts/order';
+  import { track } from '../scripts/track';
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const linesEl = document.querySelector<HTMLElement>('[data-lines]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-checkout]')!;
+  const zone = form.querySelector<HTMLSelectElement>('select[name=zone]')!;
+
+  function render() {
+    const t = totals();
+    (document.querySelector('[data-empty]') as HTMLElement).hidden = t.count > 0;
+    (document.querySelector('[data-full]') as HTMLElement).hidden = t.count === 0;
+    linesEl.innerHTML = t.lines.map((l) => `
+      <li class="line">
+        <a href="${l.item.url}"><img src="${l.item.image}" alt="" width="80" height="80" /></a>
+        <div>
+          <div class="line-top"><a href="${l.item.url}">${esc(l.item.name)}</a><strong>${fmt(l.lineTotal)}</strong></div>
+          <div class="muted" style="font-size:.85rem">${fmt(l.item.price)} / unité</div>
+          ${l.free ? `<div class="free">🎁 ${l.free} offert${l.free > 1 ? 's' : ''}</div>` : l.item.offer === 'buy2get1' ? `<div class="hint-offer">Ajoutez ${3 - (l.qty % 3)} pour en avoir 1 offert</div>` : ''}
+          <div class="line-bottom">
+            <div class="qty">
+              <button type="button" aria-label="Diminuer" data-dec="${l.slug}">−</button>
+              <input value="${l.qty}" aria-label="Quantité" readonly />
+              <button type="button" aria-label="Augmenter" data-inc="${l.slug}">+</button>
+            </div>
+            <button type="button" class="rm" data-rm="${l.slug}">Retirer</button>
+          </div>
+        </div>
+      </li>`).join('');
+    (document.querySelector('[data-subtotal]') as HTMLElement).textContent = fmt(t.subtotal);
+    (document.querySelector('[data-total]') as HTMLElement).textContent = fmt(t.subtotal);
+    (document.querySelector('[data-savings]') as HTMLElement).textContent = '− ' + fmt(t.savings);
+    (document.querySelector('[data-save-row]') as HTMLElement).hidden = !t.savings;
+    const opt = zone.selectedOptions[0];
+    const fee = opt?.dataset.fee;
+    (document.querySelector('[data-shipping]') as HTMLElement).textContent =
+      !zone.value ? 'Gratuite à Cotonou & Calavi' : fee === '0' ? 'Gratuite' : 'Confirmée par téléphone';
+  }
+
+  linesEl.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    const t = totals();
+    const find = (s: string) => t.lines.find((l) => l.slug === s)!;
+    if (b.dataset.inc) setQty(b.dataset.inc, find(b.dataset.inc).qty + 1);
+    if (b.dataset.dec) { const l = find(b.dataset.dec); l.qty > 1 ? setQty(l.slug, l.qty - 1) : remove(l.slug); }
+    if (b.dataset.rm) remove(b.dataset.rm);
+  });
+  document.addEventListener('cart:change', render);
+  zone.addEventListener('change', render);
+  render();
+  const t0 = totals();
+  if (t0.count) track('InitiateCheckout', { value: t0.subtotal, currency: 'XOF', num_items: t0.count });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const items = totals().lines.map((l) => ({ slug: l.slug, qty: l.qty }));
+    const ok = await submitOrder(form, items, 'panier');
+    if (ok) localStorage.removeItem('edenya_cart_v1');
+  });
+</script>

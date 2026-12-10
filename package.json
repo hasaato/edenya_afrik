@@ -1,0 +1,16 @@
+{
+  "name": "edenya-afrik",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boutique en ligne Edenya-Afrik — paiement à la livraison au Bénin",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.5.0"
+  }
+}

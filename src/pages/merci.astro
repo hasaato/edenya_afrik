@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config';
+---
+<Base title="Commande reçue" noindex hideWhatsapp>
+  <div class="wrap thanks">
+    <div class="card box">
+      <span class="ok"><Icon name="check" size={34} /></span>
+      <h1 data-title>Merci, votre commande est enregistrée !</h1>
+      <p class="ref" data-ref hidden></p>
+      <p>Notre équipe vous appelle très bientôt pour confirmer la livraison<span data-zone></span>. Gardez votre téléphone à portée de main.</p>
+
+      <div class="wa-box">
+        <p><strong>Pour aller plus vite,</strong> envoyez aussi votre commande sur WhatsApp :</p>
+        <a class="btn btn-wa btn-block" data-wa href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><Icon name="wa" /> Confirmer sur WhatsApp</a>
+      </div>
+
+      <ol class="next">
+        <li><Icon name="phone" size={18} /> Appel de confirmation</li>
+        <li><Icon name="truck" size={18} /> Livraison chez vous</li>
+        <li><Icon name="cash" size={18} /> Vous vérifiez, puis vous payez <strong data-total></strong></li>
+      </ol>
+      <a href="/collections" class="btn btn-ghost">Continuer mes achats</a>
+    </div>
+  </div>
+</Base>
+<style>
+  .thanks { padding: 32px 16px; }
+  .box { max-width: 560px; margin: 0 auto; padding: 28px 22px; text-align: center; display: grid; gap: 4px; }
+  .ok { justify-self: center; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #e3f5ea; color: var(--wa-dark); margin-bottom: 10px; }
+  .box h1 { font-size: 1.5rem; }
+  .ref { font-weight: 700; color: var(--brand); background: var(--brand-soft); justify-self: center; padding: 6px 14px; border-radius: 999px; }
+  .wa-box { background: #f1faf4; border-radius: 14px; padding: 16px; margin: 10px 0 18px; }
+  .wa-box p { margin-bottom: 10px; }
+  .next { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; text-align: left; }
+  .next li { display: flex; gap: 10px; align-items: center; background: #faf7f1; padding: 10px 14px; border-radius: 10px; }
+  .next :global(svg) { color: var(--brand); flex: none; }
+</style>
+<script>
+  import { site } from '../config';
+  try {
+    const o = JSON.parse(sessionStorage.getItem('edenya_last_order') || 'null');
+    if (o) {
+      if (o.name) document.querySelector('[data-title]')!.textContent = `Merci ${o.name}, votre commande est enregistrée !`;
+      if (o.ref) { const r = document.querySelector<HTMLElement>('[data-ref]')!; r.hidden = false; r.textContent = `Commande n° ${o.ref}`; }
+      if (o.zone) document.querySelector('[data-zone]')!.textContent = ` à ${o.zone}`;
+      if (o.total) document.querySelector('[data-total]')!.textContent = `${o.total.toLocaleString('fr-FR').replace(/ | /g, ' ')} FCFA`;
+      document.querySelector<HTMLAnchorElement>('[data-wa]')!.href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(o.message)}`;
+      // Si la commande n'a pas pu être enregistrée en ligne, WhatsApp devient l'étape principale
+      if (!o.saved) {
+        document.querySelector('[data-title]')!.textContent = `${o.name ? o.name + ', d' : 'D'}ernière étape : envoyez votre commande`;
+        document.querySelector('.wa-box p')!.innerHTML = '<strong>Appuyez sur le bouton ci-dessous</strong> pour nous envoyer votre commande sur WhatsApp. Elle est déjà rédigée.';
+      }
+    }
+  } catch {}
+</script>

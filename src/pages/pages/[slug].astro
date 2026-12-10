@@ -1,0 +1,165 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { site, deliveryZones } from '../../config';
+
+const faq: [string, string][] = [
+  ['Comment passer commande ?', 'Sur la page du produit, remplissez le formulaire « Commander maintenant » (nom, téléphone, ville, quartier) et validez. Vous pouvez aussi ajouter plusieurs produits au panier, ou nous écrire directement sur WhatsApp.'],
+  ['Dois-je payer en avance ?', 'Non. Vous payez uniquement à la réception, après avoir vérifié votre colis devant le livreur.'],
+  ['Quand vais-je recevoir ma commande ?', 'Nous vous appelons pour confirmer, puis nous livrons en 24 h à Cotonou et Abomey-Calavi. Comptez 24 à 72 h pour les autres villes.'],
+  ['La livraison est-elle payante ?', 'Elle est gratuite à Cotonou et Abomey-Calavi. Pour les autres villes, les frais vous sont annoncés au téléphone avant l’envoi : vous décidez en connaissance de cause.'],
+  ['Livrez-vous hors du Bénin ?', 'Pas pour le moment. Écrivez-nous sur WhatsApp si vous êtes dans un pays voisin, nous étudierons votre demande.'],
+  ['Que faire si le produit est défectueux ?', 'Contactez-nous dans les 7 jours avec une photo du produit et votre numéro de commande. Nous vous le remplaçons sans frais.'],
+  ['Faites-vous des prix pour les grandes quantités ?', 'Oui, de 10 à 20 % de remise selon les produits et les quantités. Contactez-nous sur WhatsApp.'],
+];
+
+const pages: Record<string, { title: string; description: string }> = {
+  'contact-us': { title: 'Nous contacter', description: 'Contactez Edenya-Afrik par WhatsApp ou téléphone.' },
+  faq: { title: 'Questions fréquentes', description: 'Commande, livraison, paiement et retours : toutes les réponses.' },
+  'about-us': { title: 'À propos d’Edenya-Afrik', description: 'Qui sommes-nous ?' },
+  'shipping-delivery': { title: 'Livraison', description: 'Zones, délais et frais de livraison au Bénin.' },
+  'return-policy': { title: 'Retours & échanges', description: 'Notre politique de retour et d’échange.' },
+  'how-to-pay': { title: 'Commander et payer', description: 'Comment commander et payer à la livraison.' },
+  'terms-and-conditions': { title: 'Conditions générales de vente', description: 'Conditions générales de vente Edenya-Afrik.' },
+  confidentiality: { title: 'Politique de confidentialité', description: 'Comment nous utilisons vos données.' },
+};
+
+export function getStaticPaths() {
+  return ['contact-us', 'faq', 'about-us', 'shipping-delivery', 'return-policy', 'how-to-pay', 'terms-and-conditions', 'confidentiality'].map((slug) => ({ params: { slug } }));
+}
+const { slug } = Astro.params as { slug: string };
+const page = pages[slug];
+const jsonLd = slug === 'faq'
+  ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
+  : undefined;
+---
+<Base title={page.title} description={page.description} jsonLd={jsonLd}>
+  <div class="wrap narrow">
+    <div class="page-head"><h1>{page.title}</h1></div>
+
+    {slug === 'contact-us' && (
+      <div class="contact">
+        <a class="ccard card" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">
+          <span class="ci wa"><Icon name="wa" size={26} /></span>
+          <div><strong>WhatsApp</strong><span>Réponse rapide, du lundi au samedi</span></div>
+        </a>
+        <a class="ccard card" href={`tel:${site.phoneTel}`}>
+          <span class="ci"><Icon name="phone" size={24} /></span>
+          <div><strong>{site.phoneDisplay}</strong><span>{site.hours}</span></div>
+        </a>
+        {site.email && (
+          <a class="ccard card" href={`mailto:${site.email}`}>
+            <span class="ci"><Icon name="mail" size={24} /></span>
+            <div><strong>E-mail</strong><span>{site.email}</span></div>
+          </a>
+        )}
+        <div class="ccard card">
+          <span class="ci"><Icon name="pin" size={24} /></span>
+          <div><strong>Cotonou, Bénin</strong><span>Livraison partout au Bénin</span></div>
+        </div>
+      </div>
+    )}
+
+    {slug === 'faq' && (
+      <div>
+        {faq.map(([q, a]) => (<details class="faq"><summary>{q}</summary><p>{a}</p></details>))}
+        <p class="more">Une autre question ? <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a>.</p>
+      </div>
+    )}
+
+    {slug === 'about-us' && (
+      <div class="prose">
+        <p>Edenya-Afrik est une boutique en ligne béninoise. Notre idée est simple : proposer des produits vraiment utiles au quotidien, à un prix juste, avec une livraison rapide et sans aucun risque pour vous.</p>
+        <h2>Nos engagements</h2>
+        <ul>
+          <li><strong>Des produits testés</strong> avant d’être mis en vente.</li>
+          <li><strong>Aucune avance</strong> : vous payez à la réception, après vérification.</li>
+          <li><strong>Une équipe joignable</strong> par téléphone et WhatsApp, qui vous rappelle pour chaque commande.</li>
+          <li><strong>Un échange</strong> si votre produit présente un défaut.</li>
+        </ul>
+      </div>
+    )}
+
+    {slug === 'shipping-delivery' && (
+      <div class="prose">
+        <p>Après votre commande, nous vous appelons pour confirmer l’adresse et l’heure qui vous arrangent. Le livreur vous remet ensuite le colis en main propre.</p>
+        <table class="zones">
+          <thead><tr><th>Ville</th><th>Délai</th><th>Frais</th></tr></thead>
+          <tbody>
+            {deliveryZones.map((z) => (<tr><td>{z.label}</td><td>{z.delay}</td><td>{z.fee === 0 ? 'Gratuit' : 'Annoncés au téléphone'}</td></tr>))}
+          </tbody>
+        </table>
+        <p class="muted">Les délais courent à partir de l’appel de confirmation, hors dimanches et jours fériés.</p>
+      </div>
+    )}
+
+    {slug === 'return-policy' && (
+      <div class="prose">
+        <h2>Avant de payer</h2>
+        <p>Vous pouvez ouvrir et vérifier votre colis devant le livreur. Si le produit ne correspond pas à la commande, vous le refusez et ne payez rien.</p>
+        <h2>Produit défectueux</h2>
+        <ul>
+          <li>Signalez-nous le problème dans les <strong>7 jours</strong> suivant la livraison, par WhatsApp ou par téléphone.</li>
+          <li>Envoyez une photo ou une vidéo du produit et votre numéro de commande.</li>
+          <li>Nous vous <strong>remplaçons le produit sans frais</strong>, ou nous vous remboursons s’il n’est plus disponible.</li>
+        </ul>
+        <h2>Changement d’avis</h2>
+        <p>Vous pouvez retourner un produit non utilisé, dans son emballage d’origine, dans les <strong>3 jours</strong> suivant la livraison. Les frais de retour restent alors à votre charge.</p>
+        <h2>Non couvert</h2>
+        <p>Les dommages dus à une mauvaise utilisation ou à une chute ne sont pas couverts.</p>
+      </div>
+    )}
+
+    {slug === 'how-to-pay' && (
+      <div class="prose">
+        <h2>1. Commandez en ligne ou sur WhatsApp</h2>
+        <p>Remplissez le formulaire sur la page du produit ou passez par le panier. Pas de compte, pas de carte bancaire.</p>
+        <h2>2. Nous vous appelons</h2>
+        <p>Nous confirmons la commande, l’adresse et l’heure de livraison.</p>
+        <h2>3. Vous payez à la réception</h2>
+        <p>Vous vérifiez votre produit, puis vous payez le livreur en espèces ou par Mobile Money (MTN MoMo, Moov Money). <strong>Aucune avance n’est demandée.</strong></p>
+      </div>
+    )}
+
+    {slug === 'terms-and-conditions' && (
+      <div class="prose">
+        <p>Les présentes conditions s’appliquent à toute commande passée sur le site Edenya-Afrik.</p>
+        <h2>Prix</h2>
+        <p>Les prix sont indiqués en francs CFA (FCFA), toutes taxes comprises. Le prix applicable est celui affiché au moment de la commande.</p>
+        <h2>Commande</h2>
+        <p>La commande est définitive après l’appel de confirmation de notre équipe. Nous pouvons refuser une commande en cas d’informations incomplètes ou de rupture de stock ; vous en êtes alors informé.</p>
+        <h2>Paiement</h2>
+        <p>Le paiement se fait à la livraison, en espèces ou par Mobile Money.</p>
+        <h2>Livraison, retours</h2>
+        <p>Voir nos pages <a href="/pages/shipping-delivery">Livraison</a> et <a href="/pages/return-policy">Retours & échanges</a>.</p>
+      </div>
+    )}
+
+    {slug === 'confidentiality' && (
+      <div class="prose">
+        <p>Nous collectons uniquement les informations nécessaires à votre commande : nom, numéro de téléphone, ville et adresse de livraison.</p>
+        <ul>
+          <li>Elles servent à confirmer et livrer votre commande, et à vous contacter en cas de besoin.</li>
+          <li>Elles ne sont jamais vendues ni cédées à des tiers, à l’exception du livreur qui en a besoin pour vous remettre le colis.</li>
+          <li>Vous pouvez demander leur suppression à tout moment par WhatsApp ou téléphone.</li>
+        </ul>
+        <p>Le site peut utiliser des outils de mesure d’audience et de publicité (Meta, TikTok) pour améliorer nos annonces.</p>
+      </div>
+    )}
+  </div>
+</Base>
+<style>
+  .narrow { max-width: 760px; }
+  .contact { display: grid; gap: 12px; }
+  @media (min-width: 640px) { .contact { grid-template-columns: 1fr 1fr; } }
+  .ccard { display: flex; gap: 14px; align-items: center; padding: 18px; }
+  .ccard div { display: grid; }
+  .ccard span:not(.ci) { color: var(--muted); font-size: .9rem; }
+  .ci { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--brand-soft); color: var(--brand); flex: none; }
+  .ci.wa { background: var(--wa); color: #fff; }
+  .more { margin-top: 20px; }
+  .more a, .prose a { color: var(--brand); font-weight: 600; text-decoration: underline; }
+  .zones { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; margin: 8px 0 12px; font-size: .95rem; }
+  .zones th, .zones td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .zones th { background: var(--brand); color: #fff; }
+</style>

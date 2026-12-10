@@ -1,0 +1,36 @@
+---
+// Champs client communs : fiche produit (commande express) et page de commande.
+import { deliveryZones } from '../config';
+interface Props { idPrefix?: string }
+const { idPrefix = 'o' } = Astro.props;
+const id = (s: string) => `${idPrefix}-${s}`;
+---
+<div class="field">
+  <label for={id('name')}>Nom et prénom</label>
+  <input class="input" id={id('name')} name="name" autocomplete="name" required minlength="3" maxlength="80" placeholder="Ex. : Aïcha Dossou" />
+  <span class="err" data-err="name"></span>
+</div>
+<div class="field">
+  <label for={id('phone')}>Numéro de téléphone (WhatsApp de préférence)</label>
+  <div class="phone-row">
+    <span class="prefix">+229</span>
+    <input class="input" id={id('phone')} name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="01 XX XX XX XX" maxlength="16" />
+  </div>
+  <span class="hint">Nous vous appelons pour confirmer la livraison.</span>
+  <span class="err" data-err="phone"></span>
+</div>
+<div class="field">
+  <label for={id('zone')}>Ville de livraison</label>
+  <select class="input" id={id('zone')} name="zone" required>
+    <option value="" disabled selected>Choisissez votre ville</option>
+    {deliveryZones.map((z) => (
+      <option value={z.id} data-fee={z.fee ?? ''}>{z.label}{z.fee === 0 ? ' — livraison gratuite' : ''}</option>
+    ))}
+  </select>
+  <span class="err" data-err="zone"></span>
+</div>
+<div class="field">
+  <label for={id('address')}>Quartier et point de repère</label>
+  <input class="input" id={id('address')} name="address" autocomplete="street-address" required minlength="3" maxlength="160" placeholder="Ex. : Fidjrossè, près de la pharmacie…" />
+  <span class="err" data-err="address"></span>
+</div>

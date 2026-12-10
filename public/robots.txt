@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /panier
+Disallow: /merci
+Sitemap: https://edenya-afrik.com/sitemap-index.xml

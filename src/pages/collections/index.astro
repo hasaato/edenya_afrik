@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import TrustBar from '../../components/TrustBar.astro';
+import { products, categories, byCategory } from '../../data/products';
+---
+<Base title="Tous les produits" description="Tous les produits Edenya-Afrik : électroménager, cuisine, maison et bien-être. Livraison au Bénin, paiement à la réception.">
+  <div class="wrap page-head">
+    <h1>Tous les produits</h1>
+    <p class="muted">{products.length} produits sélectionnés, livrés en 24 h à Cotonou et Calavi.</p>
+    <nav class="chips" aria-label="Catégories">
+      <a class="chip active" href="/collections" aria-current="page">Tout</a>
+      {categories.map((c) => <a class="chip" href={`/collections/${c.slug}`}>{c.short} <span>{byCategory(c.slug).length}</span></a>)}
+    </nav>
+  </div>
+  <div class="wrap"><div class="grid grid-4">{products.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div></div>
+  <TrustBar />
+</Base>
+<style is:global>
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 18px; scrollbar-width: none; }
+  .chip { flex: none; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-weight: 600; font-size: .9rem; }
+  .chip span { color: var(--muted); font-weight: 500; margin-left: 2px; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.active span { color: #cfd8d6; }
+</style>

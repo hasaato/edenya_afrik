@@ -1,0 +1,311 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Stars from '../../components/Stars.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import OrderFields from '../../components/OrderFields.astro';
+import { products, categories, discountPct, type Product } from '../../data/products';
+import { site, formatPrice } from '../../config';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+const { product: p } = Astro.props as { product: Product };
+const cat = categories.find((c) => c.slug === p.category)!;
+const pct = discountPct(p);
+const related = products.filter((x) => x.slug !== p.slug).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
+const og = await getImage({ src: p.images[0], width: 1200, format: 'jpg' });
+const waText = `Bonjour Edenya-Afrik, je voudrais commander : ${p.shortName} (${formatPrice(p.price)}).`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.name,
+  description: p.promise,
+  image: new URL(og.src, site.url).href,
+  sku: p.slug,
+  brand: { '@type': 'Brand', name: site.name },
+  category: cat.name,
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews.length },
+  review: p.reviews.slice(0, 3).map((r) => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewBody: r.text, reviewRating: { '@type': 'Rating', ratingValue: r.rating } })),
+  offers: {
+    '@type': 'Offer',
+    price: p.price,
+    priceCurrency: 'XOF',
+    availability: 'https://schema.org/InStock',
+    url: new URL(`/products/${p.slug}`, site.url).href,
+  },
+};
+---
+<Base title={p.name} description={`${p.promise} ${formatPrice(p.price)} – paiement à la livraison au Bénin.`} image={og.src} jsonLd={jsonLd}>
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/">Accueil</a> / <a href={`/collections/${cat.slug}`}>{cat.name}</a> / <span>{p.shortName}</span></nav>
+  </div>
+
+  <section class="wrap pdp" data-slug={p.slug} data-price={p.price} data-offer={p.offer?.type ?? ''}>
+    <div class="gallery">
+      <div class="gallery-main" data-gallery tabindex="0" aria-label="Photos du produit">
+        {p.images.map((im, i) => (
+          <div class="slide" id={`photo-${i}`}>
+            <Image src={im} alt={p.imageAlts[i] ?? p.shortName} widths={[400, 640, 900]} sizes="(min-width: 960px) 560px, 100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+          </div>
+        ))}
+      </div>
+      {pct > 0 && <span class="pill pill-accent gallery-badge">-{pct}%</span>}
+      {p.images.length > 1 && (
+        <div class="thumbs" role="tablist" aria-label="Choisir une photo">
+          {p.images.map((im, i) => (
+            <button type="button" class="thumb" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={`Photo ${i + 1}`} data-thumb={i}>
+              <Image src={im} alt="" width={96} height={96} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="info">
+      <a href="#avis" class="rating-link"><Stars rating={p.rating} count={p.reviews.length} /></a>
+      <h1>{p.name}</h1>
+      <p class="promise">{p.promise}</p>
+
+      <div class="price big-price">
+        <span class="price-now">{formatPrice(p.price)}</span>
+        {p.compareAt && <span class="price-was">{formatPrice(p.compareAt)}</span>}
+        {p.compareAt && <span class="pill pill-soft">Vous économisez {formatPrice(p.compareAt - p.price)}</span>}
+      </div>
+
+      {p.offer && (
+        <div class="offer-box">
+          <Icon name="gift" size={22} />
+          <div><strong>{p.offer.label} !</strong> Prenez-en 3, vous n’en payez que 2. Idéal à partager en famille.</div>
+        </div>
+      )}
+
+      <ul class="highlights">
+        {p.highlights.map((h) => <li><Icon name="check" size={18} /> {h}</li>)}
+      </ul>
+
+      <form class="order card" id="commander" novalidate data-express>
+        <div class="order-head">
+          <h2>Commander maintenant</h2>
+          <span class="cod"><Icon name="cash" size={16} /> Paiement à la livraison</span>
+        </div>
+        <div class="qty-row">
+          <span>Quantité</span>
+          <div class="qty">
+            <button type="button" aria-label="Diminuer la quantité" data-qty="-1">−</button>
+            <input name="qty" type="number" min="1" max="20" value={p.offer ? 1 : 1} aria-label="Quantité" inputmode="numeric" />
+            <button type="button" aria-label="Augmenter la quantité" data-qty="1">+</button>
+          </div>
+        </div>
+        {p.offer && (
+          <div class="bundles" role="group" aria-label="Choisir une formule">
+            <button type="button" class="bundle" data-set-qty="1"><strong>1 unité</strong><span>{formatPrice(p.price)}</span></button>
+            <button type="button" class="bundle best" data-set-qty="3"><em>Meilleure offre</em><strong>3 unités</strong><span>{formatPrice(p.price * 2)}</span></button>
+          </div>
+        )}
+        <OrderFields idPrefix="x" />
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+        <div class="order-total">
+          <span>Total à payer à la livraison</span>
+          <strong data-total>{formatPrice(p.price)}</strong>
+        </div>
+        <p class="free-note" data-free hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">Je commande – je paie à la livraison</button>
+        <div class="order-alt">
+          <button class="btn btn-ghost" type="button" data-add-qty={p.slug}><Icon name="cart" /> Ajouter au panier</button>
+          <a class="btn btn-wa" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener"><Icon name="wa" /> Via WhatsApp</a>
+        </div>
+        <ul class="reassure">
+          <li><Icon name="truck" size={18} /> Livraison gratuite à Cotonou & Calavi, en 24 h</li>
+          <li><Icon name="shield" size={18} /> Vérifiez le produit avant de payer</li>
+          <li><Icon name="refresh" size={18} /> Échange sous 7 jours si défaut</li>
+        </ul>
+      </form>
+    </div>
+  </section>
+
+  <section class="wrap details">
+    <div class="detail-main">
+      <h2>Description</h2>
+      {p.description.map((d) => <p>{d}</p>)}
+
+      {p.usage && (
+        <>
+          <h3>Mode d’emploi</h3>
+          <ol class="usage">{p.usage.map((u) => <li>{u}</li>)}</ol>
+        </>
+      )}
+
+      <h3>Caractéristiques</h3>
+      <dl class="specs">
+        {p.specs.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+      </dl>
+
+      {p.inBox && (
+        <>
+          <h3>Dans la boîte</h3>
+          <ul class="inbox">{p.inBox.map((x) => <li><Icon name="check" size={16} /> {x}</li>)}</ul>
+        </>
+      )}
+
+      {p.faq && (
+        <>
+          <h3>Questions fréquentes</h3>
+          {p.faq.map(([q, a]) => (<details class="faq"><summary>{q}</summary><p>{a}</p></details>))}
+        </>
+      )}
+    </div>
+
+    <div class="detail-side" id="avis">
+      <h2>Avis clients</h2>
+      <div class="rating-summary">
+        <span class="big">{p.rating.toString().replace('.', ',')}</span>
+        <div><Stars rating={p.rating} size="1.1rem" /><span class="muted">{p.reviews.length} avis vérifiés</span></div>
+      </div>
+      {p.reviews.map((r) => (
+        <article class="rev">
+          <div class="rev-head"><strong>{r.name}</strong><Stars rating={r.rating} size=".8rem" /></div>
+          {r.place && <span class="muted rev-place">{r.place}</span>}
+          <p>{r.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="eyebrow">Vous aimerez aussi</p><h2>Complétez votre commande</h2></div></div>
+      <div class="grid grid-4">{related.map((r) => <ProductCard product={r} />)}</div>
+    </div>
+  </section>
+
+  <div class="sticky-buy" data-sticky>
+    <div>
+      <strong>{formatPrice(p.price)}</strong>
+      <span>Paiement à la livraison</span>
+    </div>
+    <a class="btn btn-primary" href="#commander">Commander</a>
+  </div>
+</Base>
+
+<style>
+  .pdp { display: grid; gap: 24px; padding-top: 14px; }
+  @media (min-width: 960px) { .pdp { grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: start; } .gallery { position: sticky; top: 84px; } }
+  .gallery { position: relative; min-width: 0; }
+  .gallery-main { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 20px; background: #f3eee6; scrollbar-width: none; }
+  .gallery-main::-webkit-scrollbar { display: none; }
+  .slide { scroll-snap-align: center; aspect-ratio: 1; }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-badge { position: absolute; top: 12px; left: 12px; font-size: .9rem; padding: 5px 12px; }
+  .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+  .thumb { flex: none; width: 64px; height: 64px; padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: none; cursor: pointer; opacity: .7; }
+  .thumb[aria-selected='true'] { border-color: var(--brand); opacity: 1; }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .info { min-width: 0; }
+  .rating-link { display: inline-block; margin-bottom: 6px; }
+  .info h1 { font-size: clamp(1.45rem, 3.4vw, 2rem); margin-bottom: 8px; }
+  .promise { color: var(--muted); font-size: 1.02rem; }
+  .big-price { margin: 8px 0 14px; align-items: center; }
+  .big-price .price-now { font-size: 1.9rem; color: var(--accent-dark); }
+  .big-price .price-was { font-size: 1.05rem; }
+  .offer-box { display: flex; gap: 10px; align-items: flex-start; background: var(--brand-soft); color: var(--brand-dark); padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: .93rem; }
+  .highlights { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
+  .highlights li { display: flex; gap: 8px; align-items: flex-start; }
+  .highlights :global(svg) { color: var(--wa); flex: none; margin-top: 3px; }
+  .order { padding: 18px; border: 2px solid var(--accent); scroll-margin-top: 84px; }
+  .order-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .order-head h2 { font-size: 1.2rem; margin: 0; }
+  .cod { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--brand); background: var(--brand-soft); padding: 4px 10px; border-radius: 999px; }
+  .qty-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 600; }
+  .bundles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .bundle { position: relative; display: grid; gap: 2px; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; text-align: left; }
+  .bundle[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-soft); }
+  .bundle span { color: var(--muted); font-size: .88rem; }
+  .bundle em { position: absolute; top: -10px; right: 8px; font-style: normal; font-size: .7rem; font-weight: 800; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; }
+  .order-total { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; margin: 4px 0 8px; border-top: 1px dashed var(--line); font-weight: 600; }
+  .order-total strong { font-size: 1.3rem; color: var(--ink); }
+  .free-note { margin: -6px 0 10px; color: var(--wa-dark); font-weight: 700; font-size: .9rem; }
+  .order-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .order-alt .btn { min-height: 46px; padding: 0 10px; font-size: .9rem; }
+  .reassure { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; font-size: .86rem; color: var(--muted); }
+  .reassure li { display: flex; gap: 8px; align-items: center; }
+  .reassure :global(svg) { color: var(--brand); flex: none; }
+  .details { display: grid; gap: 32px; margin-top: 48px; }
+  @media (min-width: 960px) { .details { grid-template-columns: 1.4fr 1fr; gap: 48px; } }
+  .details h3 { margin-top: 28px; }
+  .specs { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .specs div { display: grid; grid-template-columns: 40% 1fr; gap: 12px; padding: 10px 14px; }
+  .specs div:nth-child(odd) { background: #faf7f1; }
+  .specs dt { font-weight: 600; }
+  .specs dd { margin: 0; color: var(--muted); }
+  .inbox { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .inbox li { display: flex; gap: 8px; align-items: center; }
+  .usage li { margin-bottom: 6px; }
+  .rating-summary { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .rating-summary .big { font-size: 2.6rem; font-weight: 800; }
+  .rating-summary div { display: grid; }
+  .rev { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .rev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rev-place { font-size: .8rem; }
+  .rev p { margin: 6px 0 0; }
+  .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(0, 0, 0, .06); transform: translateY(110%); transition: transform .2s; }
+  .sticky-buy.show { transform: none; }
+  .sticky-buy div { display: grid; line-height: 1.2; }
+  .sticky-buy strong { font-size: 1.15rem; }
+  .sticky-buy span { font-size: .78rem; color: var(--muted); }
+  .sticky-buy .btn { flex: 0 0 55%; }
+  @media (min-width: 960px) { .sticky-buy { display: none; } }
+</style>
+
+<script>
+  import { catalog, freeUnits, fmt } from '../../scripts/cart';
+  import { addAndNotify } from '../../scripts/add-to-cart';
+  import { submitOrder } from '../../scripts/order';
+  import { track } from '../../scripts/track';
+
+  const root = document.querySelector<HTMLElement>('.pdp')!;
+  const slug = root.dataset.slug!;
+  const item = catalog()[slug];
+  const form = document.querySelector<HTMLFormElement>('[data-express]')!;
+  const qtyInput = form.querySelector<HTMLInputElement>('input[name=qty]')!;
+  const totalEl = form.querySelector<HTMLElement>('[data-total]')!;
+  const freeEl = form.querySelector<HTMLElement>('[data-free]')!;
+  track('ViewContent', { content_ids: [slug], value: item.price, currency: 'XOF' });
+
+  const qty = () => Math.max(1, Math.min(20, parseInt(qtyInput.value, 10) || 1));
+  const render = () => {
+    const q = qty();
+    qtyInput.value = String(q);
+    const free = freeUnits(item, q);
+    totalEl.textContent = fmt((q - free) * item.price);
+    freeEl.hidden = !free;
+    freeEl.textContent = free ? `🎁 ${free} unité${free > 1 ? 's' : ''} offerte${free > 1 ? 's' : ''} !` : '';
+    form.querySelectorAll<HTMLButtonElement>('[data-set-qty]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.setQty) === q)));
+  };
+  form.querySelectorAll<HTMLButtonElement>('[data-qty]').forEach((b) => b.addEventListener('click', () => { qtyInput.value = String(qty() + Number(b.dataset.qty)); render(); }));
+  form.querySelectorAll<HTMLButtonElement>('[data-set-qty]').forEach((b) => b.addEventListener('click', () => { qtyInput.value = b.dataset.setQty!; render(); }));
+  qtyInput.addEventListener('input', render);
+  render();
+
+  form.querySelector<HTMLButtonElement>('[data-add-qty]')!.addEventListener('click', () => addAndNotify(slug, qty()));
+  let started = false;
+  form.addEventListener('focusin', () => { if (!started) { started = true; track('InitiateCheckout', { content_ids: [slug], value: item.price, currency: 'XOF' }); } });
+  form.addEventListener('submit', (e) => { e.preventDefault(); submitOrder(form, [{ slug, qty: qty() }], 'express'); });
+
+  // Galerie : miniatures <-> défilement
+  const main = document.querySelector<HTMLElement>('[data-gallery]')!;
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+  thumbs.forEach((t) => t.addEventListener('click', () => main.scrollTo({ left: main.clientWidth * Number(t.dataset.thumb), behavior: 'smooth' })));
+  main.addEventListener('scroll', () => {
+    const i = Math.round(main.scrollLeft / main.clientWidth);
+    thumbs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+  }, { passive: true });
+
+  // Barre d'achat collante sur mobile : visible quand le formulaire n'est pas à l'écran
+  const sticky = document.querySelector<HTMLElement>('[data-sticky]')!;
+  document.body.classList.add('has-sticky');
+  const io = new IntersectionObserver(([e]) => sticky.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top > 0 || (!e.isIntersecting && e.boundingClientRect.bottom < 0)), { threshold: 0 });
+  io.observe(form);
+</script>

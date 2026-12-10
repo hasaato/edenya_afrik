@@ -1,0 +1,43 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Les images et scripts générés changent de nom à chaque version : cache long
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+# Anciennes adresses YouCan -> nouvelles pages
+[[redirects]]
+  from = "/cart"
+  to = "/panier"
+  status = 301
+
+[[redirects]]
+  from = "/collections/livraison-efficace"
+  to = "/pages/shipping-delivery"
+  status = 301
+
+[[redirects]]
+  from = "/collections/paiement-en-toute-securite"
+  to = "/pages/how-to-pay"
+  status = 301
+
+[[redirects]]
+  from = "/collections/qualite-garantie"
+  to = "/pages/return-policy"
+  status = 301

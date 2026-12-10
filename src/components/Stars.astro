@@ -1,0 +1,9 @@
+---
+interface Props { rating: number; count?: number; size?: string }
+const { rating, count, size = '1em' } = Astro.props;
+const full = Math.round(rating);
+---
+<span class="stars" aria-label={`Note ${rating.toString().replace('.', ',')} sur 5${count ? `, ${count} avis` : ''}`}>
+  <span class="stars-icons" style={`font-size:${size}`} aria-hidden="true">{'★'.repeat(full)}<span style="color:#d9d2c5">{'★'.repeat(5 - full)}</span></span>
+  {count !== undefined && <span>{rating.toString().replace('.', ',')} · {count} avis</span>}
+</span>

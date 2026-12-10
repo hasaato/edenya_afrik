@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config';
+import { products } from '../data/products';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  hideWhatsapp?: boolean;
+  jsonLd?: object | object[];
+}
+const { title, description = site.description, image, noindex = false, hideWhatsapp = false, jsonLd } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+
+// Petit catalogue pour le panier côté navigateur
+const catalogData = await Promise.all(
+  products.map(async (p) => ({
+    slug: p.slug,
+    name: p.shortName,
+    price: p.price,
+    compareAt: p.compareAt,
+    offer: p.offer?.type,
+    image: (await getImage({ src: p.images[0], width: 160, height: 160, format: 'webp' })).src,
+    url: `/products/${p.slug}`,
+  })),
+);
+const ogImage = image ?? (await getImage({ src: products[0].images[0], width: 1200, format: 'jpg' })).src;
+const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0e5a5f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(ogImage, site.url).href} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+    <script id="catalog" type="application/json" set:html={JSON.stringify(catalogData)} />
+    {site.metaPixelId && (
+      <script is:inline define:vars={{ id: site.metaPixelId }}>
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', id); fbq('track', 'PageView');
+      </script>
+    )}
+    {site.tiktokPixelId && (
+      <script is:inline define:vars={{ id: site.tiktokPixelId }}>
+        !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{};var a=d.createElement("script");a.type="text/javascript",a.async=!0,a.src=i+"?sdkid="+e+"&lib="+t;var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(a,s)};ttq.load(id);ttq.page()}(window,document,'ttq');
+      </script>
+    )}
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Aller au contenu</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {!hideWhatsapp && (
+      <a class="wa-fab" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Bonjour Edenya-Afrik, j’ai une question.')}`} target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp">
+        <Icon name="wa" size={30} />
+      </a>
+    )}
+    <div class="toast" role="status" aria-live="polite" hidden data-toast></div>
+    <script>
+      import '../scripts/add-to-cart';
+    </script>
+    <style>
+      .wa-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 45; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: #fff; box-shadow: 0 8px 20px rgba(31, 168, 85, .4); }
+      :global(body.has-sticky) .wa-fab { bottom: calc(92px + env(safe-area-inset-bottom)); }
+      @media (min-width: 900px) { :global(body.has-sticky) .wa-fab { bottom: 24px; } }
+      .toast { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); z-index: 70; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: center; font-weight: 600; width: max-content; max-width: calc(100vw - 32px); }
+      .toast[hidden] { display: none; }
+      :global(.toast a) { color: #ffd2b3; text-decoration: underline; white-space: nowrap; }
+    </style>
+  </body>
+</html>

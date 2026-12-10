@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Stars from './Stars.astro';
+import { formatPrice } from '../config';
+import { discountPct, type Product } from '../data/products';
+interface Props { product: Product; eager?: boolean }
+const { product: p, eager = false } = Astro.props;
+const pct = discountPct(p);
+---
+<article class="pcard">
+  <a href={`/products/${p.slug}`} class="pcard-media" aria-label={p.shortName}>
+    <Image src={p.images[0]} alt={p.imageAlts[0]} widths={[240, 360, 480]} sizes="(min-width: 1060px) 280px, (min-width: 760px) 33vw, 50vw" loading={eager ? 'eager' : 'lazy'} />
+    <div class="pcard-tags">
+      {pct > 0 && <span class="pill pill-accent">-{pct}%</span>}
+      {p.offer && <span class="pill pill-brand">{p.offer.label}</span>}
+    </div>
+  </a>
+  <div class="pcard-body">
+    <Stars rating={p.rating} count={p.reviews.length} size=".85rem" />
+    <h3><a href={`/products/${p.slug}`}>{p.shortName}</a></h3>
+    <div class="price">
+      <span class="price-now">{formatPrice(p.price)}</span>
+      {p.compareAt && <span class="price-was">{formatPrice(p.compareAt)}</span>}
+    </div>
+    <button class="btn btn-dark pcard-add" type="button" data-add={p.slug}>Ajouter au panier</button>
+  </div>
+</article>
+<style>
+  .pcard { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; }
+  .pcard:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 16px 32px rgba(21, 33, 31, .1); }
+  .pcard-media { position: relative; aspect-ratio: 1; background: #f3eee6; }
+  .pcard-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pcard-tags { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pcard-body { display: flex; flex-direction: column; gap: 6px; padding: 12px; flex: 1; }
+  .pcard-body h3 { font-size: .98rem; margin: 0; line-height: 1.3; }
+  .pcard-body h3 a:hover { color: var(--brand); }
+  .pcard-body .price-now { font-size: 1.05rem; }
+  .pcard-body .price-was { font-size: .82rem; }
+  .pcard-add { margin-top: auto; min-height: 42px; font-size: .88rem; padding: 0 12px; }
+  @media (max-width: 420px) { .pcard-body :global(.stars span:last-child) { display: none; } }
+</style>
