@@ -35,7 +35,7 @@ const jsonLd = {
         <p class="lead">Des produits utiles pour la maison et le quotidien, sélectionnés et testés. Aucune avance : vous vérifiez votre colis, puis vous payez.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="/collections">Découvrir la boutique <Icon name="arrow" /></a>
-          <a class="btn btn-ghost" href="#comment-commander">Comment commander ?</a>
+          <a class="btn btn-ghost" href="/pages/faq#comment-commander">Comment commander ?</a>
         </div>
         {totalReviews > 0 && (
           <div class="hero-proof">
@@ -126,17 +126,6 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section how" id="comment-commander">
-    <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">Simple et sans risque</p><h2>Comment commander ?</h2></div></div>
-      <ol class="steps">
-        <li><span>1</span><div><strong>Choisissez votre produit</strong><p>Remplissez le formulaire en 30 secondes : nom, téléphone, ville. Pas de compte, pas de carte bancaire.</p></div></li>
-        <li><span>2</span><div><strong>Nous vous appelons</strong><p>Notre équipe confirme votre commande et l’heure de livraison par téléphone.</p></div></li>
-        <li><span>3</span><div><strong>Vérifiez, puis payez</strong><p>Le livreur vous remet le colis. Vous contrôlez le produit et vous payez en espèces ou Mobile Money.</p></div></li>
-      </ol>
-    </div>
-  </section>
-
   {reviews.length > 0 && <section class="section">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Ils nous font confiance</p><h2>Ce que disent nos clients</h2></div></div>
@@ -214,11 +203,6 @@ const jsonLd = {
   .band-eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .7 !important; margin-bottom: 8px !important; }
   .band-btn { background: #fff; color: var(--brand-dark); }
   .band-btn:hover { background: var(--brand-soft); }
-  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-  @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
-  .steps li { display: flex; gap: 14px; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-  .steps li > span { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); font-family: var(--font-display); font-weight: 800; display: grid; place-items: center; }
-  .steps p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
   .reviews { display: grid; grid-auto-flow: column; grid-auto-columns: min(82vw, 340px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
   .review { scroll-snap-align: start; margin: 0; background: var(--soft); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
   .review blockquote { margin: 0; flex: 1; font-size: .95rem; }

@@ -61,6 +61,15 @@ const jsonLd = slug === 'faq'
 
     {slug === 'faq' && (
       <div>
+        <section class="how" id="comment-commander">
+          <h2>Comment commander ?</h2>
+          <ol class="steps">
+            <li><span>1</span><div><strong>Choisissez votre produit</strong><p>Remplissez le formulaire en 30 secondes : nom, téléphone, ville. Pas de compte, pas de carte bancaire.</p></div></li>
+            <li><span>2</span><div><strong>Nous vous appelons</strong><p>Notre équipe confirme votre commande et l’heure de livraison par téléphone.</p></div></li>
+            <li><span>3</span><div><strong>Vérifiez, puis payez</strong><p>Le livreur vous remet le colis. Vous contrôlez le produit et vous payez en espèces ou Mobile Money.</p></div></li>
+          </ol>
+        </section>
+        <h2 class="faq-title">Vos questions</h2>
         {faq.map(([q, a]) => (<details class="faq"><summary>{q}</summary><p>{a}</p></details>))}
         <p class="more">Une autre question ? <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a>.</p>
       </div>
@@ -153,4 +162,10 @@ const jsonLd = slug === 'faq'
   .zones { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 8px 0 12px; font-size: .95rem; }
   .zones th, .zones td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .zones th { background: var(--brand); color: #fff; }
+  .how { margin-bottom: 36px; scroll-margin-top: 110px; }
+  .how h2, .faq-title { font-size: 1.3rem; margin-bottom: 14px; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .steps li { display: flex; gap: 14px; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .steps li > span { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); font-family: var(--font-display); font-weight: 800; display: grid; place-items: center; }
+  .steps p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
 </style>
