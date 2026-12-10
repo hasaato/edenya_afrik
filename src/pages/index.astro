@@ -47,8 +47,8 @@ const jsonLd = {
       {hero && (
         <a class="hero-product" href={`/products/${hero.slug}`}>
           <Image {...imgProps(hero.images[0])} alt={hero.imageAlts[0]} widths={[360, 560, 720]} sizes="(min-width: 900px) 460px, 92vw" loading="eager" fetchpriority="high" />
+          <span class="hero-badge"><span aria-hidden="true">★</span> N°1 des ventes</span>
           <div class="hero-tag">
-            <span class="hero-tag-label">Best-seller</span>
             <strong>{hero.shortName}</strong>
             <span class="price"><span class="price-now">{formatPrice(hero.price)}</span>{hero.compareAt && <span class="price-was">{formatPrice(hero.compareAt)}</span>}</span>
           </div>
@@ -170,9 +170,9 @@ const jsonLd = {
   .hero-product:hover :global(img) { transform: scale(1.03); }
   .hero-product { border: 1px solid var(--line); }
   .hero-tag { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 14px 16px; font-size: .85rem; border-top: 1px solid var(--line); }
-  .hero-tag-label { grid-column: 1 / -1; }
   .hero-tag .price { justify-content: flex-end; }
-  .hero-tag-label { font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-dark); }
+  .hero-badge { position: absolute; top: 14px; left: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .82rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 6px 18px rgba(200, 95, 26, .35); }
+  .hero-badge span { font-size: 1rem; line-height: 1; }
   .hero-tag strong { font-family: var(--font-display); font-size: 1.05rem; }
   .hero-tag .price-now { font-size: 1.05rem; color: var(--brand-dark); }
   .spot { display: grid; gap: 24px; align-items: center; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
