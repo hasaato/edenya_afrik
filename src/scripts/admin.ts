@@ -119,12 +119,22 @@ $('[data-forgot]').addEventListener('click', async () => {
 
 $$('[data-logout]').forEach((b) => b.addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); }));
 
-// Onglets
-$$<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
-  $$<HTMLButtonElement>('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-  $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
-  if (b.dataset.tab === 'stats') renderStats();
-}));
+// Menu (Accueil, Commandes, Produits, Statistiques)
+type Tab = 'home' | 'orders' | 'products' | 'stats';
+function goTo(tab: Tab, status?: Status | 'toutes') {
+  $$<HTMLButtonElement>('[data-tab]').forEach((x) => {
+    const on = x.dataset.tab === tab;
+    x.setAttribute('aria-selected', String(on));
+    x.classList.toggle('on', on);
+    if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+  });
+  $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== tab));
+  if (tab === 'orders' && status) { statusFilter = status; search = ''; $<HTMLInputElement>('[data-order-search]').value = ''; renderOrders(); }
+  if (tab === 'stats') renderStats();
+  if (tab === 'home') renderHome();
+  window.scrollTo(0, 0);
+}
+$$<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => goTo(b.dataset.tab as Tab)));
 
 // Publication du site
 $('[data-publish]').addEventListener('click', async (e) => {
@@ -156,6 +166,7 @@ async function loadOrders() {
   badge.textContent = String(n);
   renderOrders();
   if (!$('[data-panel=stats]').hidden) renderStats();
+  if (!$('[data-panel=home]').hidden) renderHome();
 }
 
 function renderOrders() {
@@ -256,6 +267,7 @@ async function loadProducts() {
   if (error) { toast('Erreur de chargement des produits'); return; }
   productsList = (data as ProductRow[]) ?? [];
   renderProducts();
+  if (!$('[data-panel=home]').hidden) renderHome();
 }
 
 function renderProducts() {
@@ -556,5 +568,180 @@ function chart(series: { d: Date; n: number; ca: number }[]) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des commandes">
     <line x1="${P.l}" x2="${W - P.r}" y1="${P.t + ih}" y2="${P.t + ih}" stroke="#e7e0d4"/>${bars}${dots}${labels}</svg>`;
 }
+
+
+// ---------------------------------------------------------------- Accueil (tableau de bord)
+const TZ = 'Africa/Porto-Novo';
+const dayKey = (d: string | Date) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ }); // AAAA-MM-JJ
+const shiftDay = (key: string, n: number) => { const d = new Date(`${key}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const shortDate = (key: string) => new Date(`${key}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+type HomePeriod = 'today' | '7' | '30' | 'month';
+const HOME_PERIODS: [HomePeriod, string][] = [['today', "Aujourd'hui"], ['7', '7 jours'], ['30', '30 jours'], ['month', 'Ce mois-ci']];
+let homePeriod: HomePeriod = '30';
+const isLive = (o: Order) => o.status !== 'annulée' && o.status !== 'retournée';
+
+// Intervalle [début, fin] de la période et de la période précédente de même longueur.
+function homeRanges(p: HomePeriod, today: string) {
+  if (p === 'today') return { cur: [today, today], prev: [shiftDay(today, -1), shiftDay(today, -1)] };
+  if (p === 'month') {
+    const start = `${today.slice(0, 8)}01`;
+    const n = Number(today.slice(8));
+    const prevStart = `${shiftDay(start, -1).slice(0, 8)}01`;
+    const prevEnd = shiftDay(prevStart, n - 1) < start ? shiftDay(prevStart, n - 1) : shiftDay(start, -1);
+    return { cur: [start, today], prev: [prevStart, prevEnd] };
+  }
+  const n = Number(p);
+  return { cur: [shiftDay(today, -(n - 1)), today], prev: [shiftDay(today, -(2 * n - 1)), shiftDay(today, -n)] };
+}
+function summarize(list: Order[]) {
+  const done = list.filter((o) => o.status === 'livrée');
+  const live = list.filter(isLive);
+  const ca = done.reduce((s, o) => s + o.total, 0);
+  const profit = done.reduce((s, o) => s + profitOf(o), 0);
+  const value = live.reduce((s, o) => s + o.total, 0);
+  return { ca, profit, count: live.length, avg: live.length ? value / live.length : 0 };
+}
+function delta(cur: number, prev: number, unit: '%' | 'n' = '%') {
+  if (unit === 'n') { const d = cur - prev; return d === 0 ? null : { up: d > 0, text: `${d > 0 ? '▲' : '▼'} ${Math.abs(d)}` }; }
+  if (!prev) return null;
+  const d = Math.round(((cur - prev) / prev) * 100);
+  return d === 0 ? null : { up: d > 0, text: `${d > 0 ? '▲' : '▼'} ${Math.abs(d)} %` };
+}
+function sparkPath(values: number[], w = 160, h = 34) {
+  if (values.length < 2) return '';
+  const max = Math.max(...values); const min = Math.min(...values);
+  return values.map((v, i) => `${i ? 'L' : 'M'}${((i * w) / (values.length - 1)).toFixed(1)} ${(h - 3 - ((v - min) / (max - min || 1)) * (h - 6)).toFixed(1)}`).join(' ');
+}
+function salesChart(days: { key: string; ca: number; profit: number }[]) {
+  const w = 700, h = 230, left = 44, top = 16, bottom = 200;
+  const max = Math.max(1, ...days.flatMap((d) => [d.ca, d.profit]));
+  const step = Math.pow(10, Math.floor(Math.log10(max)));
+  const niceMax = Math.ceil(max / step) * step;
+  const X = (i: number) => left + (days.length === 1 ? (w - left) / 2 : (i * (w - left - 10)) / (days.length - 1));
+  const Y = (v: number) => bottom - (Math.max(0, v) / niceMax) * (bottom - top);
+  const line = (k: 'ca' | 'profit') => days.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(d[k]).toFixed(1)}`).join(' ');
+  const every = Math.max(1, Math.ceil(days.length / 6));
+  const fmt = new Intl.NumberFormat('fr-FR', { notation: 'compact' });
+  const grid = [0, 1, 2, 3].map((t) => `<line x1="${left}" x2="${w}" y1="${Y((niceMax / 3) * t)}" y2="${Y((niceMax / 3) * t)}" stroke="#f1e4d8"/><text x="${left - 8}" y="${Y((niceMax / 3) * t) + 4}" text-anchor="end" font-size="11" fill="#6b605a">${fmt.format((niceMax / 3) * t)}</text>`).join('');
+  const pts = days.map((d, i) => `<g><title>${shortDate(d.key)} — Chiffre d’affaires : ${money(d.ca)} · Bénéfice : ${money(d.profit)}</title><circle cx="${X(i)}" cy="${Y(d.ca)}" r="6" fill="transparent"/>${i % every === 0 || i === days.length - 1 ? `<text x="${X(i)}" y="${h - 8}" text-anchor="${i === days.length - 1 && days.length > 1 ? 'end' : 'middle'}" font-size="11" fill="#6b605a">${shortDate(d.key)}</text>` : ''}</g>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Chiffre d’affaires et bénéfice par jour" class="dash-chart">${grid}
+    <path d="${line('ca')} L${X(days.length - 1)} ${bottom} L${X(0)} ${bottom} Z" fill="#ef5b2a" fill-opacity="0.1"/>
+    <path d="${line('ca')}" fill="none" stroke="#ef5b2a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="${line('profit')}" fill="none" stroke="#1d7a55" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>${pts}</svg>`;
+}
+const LANE_LABELS: Partial<Record<Status, string>> = { nouvelle: 'Nouvelles', confirmée: 'Confirmées', expédiée: 'Expédiées', livrée: 'Livrées' };
+const imageOfSlug = (slug: string) => imgUrl(productsList.find((p) => p.slug === slug)?.images[0] ?? '');
+const orderImage = (o: Order) => imageOfSlug(o.order_items[0]?.product_slug ?? '');
+const orderWhat = (o: Order) => o.order_items.map((i) => `${i.product_name}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`).join(', ');
+const thumb = (src: string) => (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '<img alt="">');
+
+function renderHome() {
+  const root = $('[data-home]');
+  const today = dayKey(new Date());
+  const { cur, prev } = homeRanges(homePeriod, today);
+  const inRange = ([a, b]: string[]) => (o: Order) => { const k = dayKey(o.created_at); return k >= a && k <= b; };
+  const list = orders.filter(inRange(cur));
+  const now = summarize(list);
+  const before = summarize(orders.filter(inRange(prev)));
+
+  // Courbe : au moins 7 jours pour rester lisible
+  const start = homePeriod === 'today' ? shiftDay(today, -6) : cur[0];
+  const days: { key: string; ca: number; profit: number; count: number; value: number }[] = [];
+  for (let k = start; k <= today; k = shiftDay(k, 1)) days.push({ key: k, ca: 0, profit: 0, count: 0, value: 0 });
+  const byDay = new Map(days.map((x) => [x.key, x]));
+  orders.forEach((o) => {
+    const x = byDay.get(dayKey(o.created_at)); if (!x) return;
+    if (isLive(o)) { x.count += 1; x.value += o.total; }
+    if (o.status === 'livrée') { x.ca += o.total; x.profit += profitOf(o); }
+  });
+
+  const byProduct = new Map<string, { slug: string; name: string; units: number; ca: number }>();
+  list.filter((o) => o.status === 'livrée').forEach((o) => o.order_items.forEach((i) => {
+    const p = byProduct.get(i.product_slug) ?? { slug: i.product_slug, name: i.product_name, units: 0, ca: 0 };
+    p.units += i.quantity; p.ca += i.line_total; byProduct.set(i.product_slug, p);
+  }));
+  const top = [...byProduct.values()].sort((a, b) => b.ca - a.ca).slice(0, 5);
+  const topMax = top[0]?.ca || 1;
+  const count = (st: Status) => orders.filter((o) => o.status === st).length;
+
+  const kpis = [
+    { label: 'Chiffre d’affaires', hint: 'commandes livrées', value: money(now.ca), d: delta(now.ca, before.ca), spark: sparkPath(days.map((x) => x.ca)) },
+    { label: 'Bénéfice net', hint: 'après achats et livreur', value: money(now.profit), d: delta(now.profit, before.profit), spark: sparkPath(days.map((x) => x.profit)) },
+    { label: 'Commandes', hint: 'reçues, hors annulées et retours', value: String(now.count), d: delta(now.count, before.count, 'n'), spark: sparkPath(days.map((x) => x.count)) },
+    { label: 'Panier moyen', hint: 'par commande', value: money(Math.round(now.avg)), d: delta(now.avg, before.avg), spark: sparkPath(days.map((x) => (x.count ? x.value / x.count : 0))) },
+  ];
+
+  const noCost = productsList.filter((p) => p.active && !costsOf(p).purchase_price);
+  const noDelivery = orders.filter((o) => o.status === 'livrée' && !o.delivery_cost).length;
+  const todos = [
+    { n: count('nouvelle'), title: 'Commandes à confirmer', sub: 'Appeler les clients', tone: 'orange', go: 'nouvelle' },
+    { n: count('confirmée'), title: 'Commandes à expédier', sub: 'Confirmées, pas encore parties', tone: 'blue', go: 'confirmée' },
+    { n: count('expédiée'), title: 'En cours de livraison', sub: 'À marquer « Livrée » à la réception', tone: 'purple', go: 'expédiée' },
+    { n: noDelivery, title: 'Parts livreur à renseigner', sub: 'Pour un bénéfice exact', tone: 'grey', go: 'livrée' },
+    { n: noCost.length, title: noCost.length > 1 ? 'Produits sans prix d’achat' : 'Produit sans prix d’achat', sub: noCost.map((p) => p.short_name).join(', '), tone: 'grey', go: 'products' },
+  ].filter((x) => x.n > 0);
+
+  const lanes = (['nouvelle', 'confirmée', 'expédiée', 'livrée'] as Status[]).map((st) => ({ st, n: count(st), list: orders.filter((o) => o.status === st).slice(0, 3) }));
+  const recent = orders.slice(0, 6);
+  const periodLabel = HOME_PERIODS.find(([k]) => k === homePeriod)![1].toLowerCase();
+
+  root.innerHTML = `
+  <div class="dash-home">
+    <div class="dash-head">
+      <div><h2>Bonjour</h2><p>Voici ce qui se passe dans votre boutique.</p></div>
+      <div class="dash-periods" role="group" aria-label="Période">
+        ${HOME_PERIODS.map(([k, label]) => `<button type="button" data-home-period="${k}" aria-pressed="${homePeriod === k}" class="${homePeriod === k ? 'on' : ''}">${label}</button>`).join('')}
+        <button type="button" class="dash-icon" data-home-refresh aria-label="Actualiser" title="Actualiser">↻</button>
+      </div>
+    </div>
+
+    <section class="dash-card dash-kpis" aria-label="Chiffres clés">
+      ${kpis.map((k) => `<div class="dash-kpi"><span title="${esc(k.hint)}">${k.label}</span><div><strong>${k.value}</strong>${k.d ? `<em class="${k.d.up ? 'up' : 'down'}">${k.d.text}</em>` : ''}</div><svg viewBox="0 0 160 34" preserveAspectRatio="none" aria-hidden="true"><path d="${k.spark}" fill="none" stroke="#ef5b2a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>`).join('')}
+    </section>
+
+    <div class="dash-row">
+      <section class="dash-card dash-main">
+        <div class="dash-card-head">
+          <h3>Ventes ${homePeriod === 'today' ? 'des 7 derniers jours' : `— ${periodLabel}`}</h3>
+          <div class="dash-legend"><span><i class="ca"></i>Chiffre d’affaires</span><span><i class="pr"></i>Bénéfice net</span></div>
+        </div>
+        ${salesChart(days)}
+        <p class="dash-note">Une vente compte quand la commande est « Livrée », à la date de la commande.</p>
+      </section>
+      <section class="dash-card dash-side">
+        <h3>À faire</h3>
+        ${todos.length ? todos.map((x) => `<button type="button" class="dash-todo ${x.tone === 'orange' ? 'hot' : ''}" data-home-go="${x.go}"><b class="tone-${x.tone}">${x.n}</b><span><strong>${x.title}</strong><small>${esc(x.sub)}</small></span><span aria-hidden="true" class="chev">›</span></button>`).join('') : '<p class="dash-note">Rien à faire pour l’instant. Tout est à jour.</p>'}
+      </section>
+    </div>
+
+    <section class="dash-card">
+      <div class="dash-card-head"><h3>Suivi des commandes</h3><button type="button" class="dash-link" data-home-go="toutes">Ouvrir les commandes</button></div>
+      <div class="dash-lanes">
+        ${lanes.map((l) => `<button type="button" class="dash-lane lane-${l.st}" data-home-go="${l.st}"><span class="dash-lane-head"><span>${LANE_LABELS[l.st]}</span><strong>${l.n}</strong></span>${l.list.map((o) => `<span class="dash-lane-card">${thumb(orderImage(o))}<span><strong>${esc(o.customer_name)}</strong><small>${money(o.total)}</small></span></span>`).join('')}</button>`).join('')}
+      </div>
+    </section>
+
+    <div class="dash-row">
+      <section class="dash-card dash-main dash-flush">
+        <div class="dash-card-head"><h3>Dernières commandes</h3><button type="button" class="dash-link" data-home-go="toutes">Tout voir</button></div>
+        ${recent.length ? `<ul class="dash-orders">${recent.map((o) => `<li>${thumb(orderImage(o))}<span class="who"><strong>${esc(o.customer_name)}</strong><small>${esc(orderWhat(o))} · ${new Date(o.created_at).toLocaleString('fr-FR', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><span class="amt"><strong>${money(o.total)}</strong><span class="st st-${o.status}">${STATUSES.find((x) => x.id === o.status)?.label}</span></span></li>`).join('')}</ul>` : '<p class="dash-note">Aucune commande pour le moment.</p>'}
+      </section>
+      <section class="dash-card dash-side">
+        <h3>Meilleurs produits</h3>
+        ${top.length ? top.map((p) => `<div class="dash-top">${thumb(imageOfSlug(p.slug))}<span class="name"><strong>${esc(p.name)}</strong><i><b style="width:${Math.max(4, Math.round((p.ca / topMax) * 100))}%"></b></i></span><span class="amt"><strong>${money(p.ca)}</strong><small>${p.units} vendu${p.units > 1 ? 's' : ''}</small></span></div>`).join('') : '<p class="dash-note">Aucune vente livrée sur cette période.</p>'}
+      </section>
+    </div>
+  </div>`;
+}
+
+$('[data-home]').addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  const per = t.closest<HTMLButtonElement>('[data-home-period]');
+  if (per) { homePeriod = per.dataset.homePeriod as HomePeriod; renderHome(); return; }
+  if (t.closest('[data-home-refresh]')) { Promise.all([loadOrders(), loadProducts()]); return; }
+  const go = t.closest<HTMLButtonElement>('[data-home-go]')?.dataset.homeGo;
+  if (!go) return;
+  if (go === 'products') goTo('products'); else goTo('orders', go as Status | 'toutes');
+});
 
 start();

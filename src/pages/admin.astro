@@ -33,7 +33,7 @@ const boot = {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <script id="admin-boot" type="application/json" set:html={JSON.stringify(boot)} />
   </head>
   <body class="adm">
@@ -70,22 +70,32 @@ const boot = {
 
     <!-- Application -->
     <div class="app" data-view="app" hidden>
-      <header class="topbar">
-        <a href="/" target="_blank" rel="noopener" title="Voir la boutique"><Logo /></a>
-        <nav class="tabs" role="tablist" aria-label="Sections">
-          <button role="tab" data-tab="orders" aria-selected="true">Commandes <span class="badge" data-new-count hidden></span></button>
-          <button role="tab" data-tab="products" aria-selected="false">Produits</button>
-          <button role="tab" data-tab="stats" aria-selected="false">Statistiques</button>
-        </nav>
-        <div class="top-actions">
-          <button class="btn btn-primary btn-sm" type="button" data-publish>Publier sur le site</button>
-          <button class="iconbtn" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">⎋</button>
+      <header class="admin-bar">
+        <a href="/" target="_blank" rel="noopener" class="admin-brand" title="Voir la boutique"><Logo light /></a>
+        <span class="admin-bar-tag"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg> Administration</span>
+        <div class="admin-bar-actions">
+          <button class="admin-bar-publish" type="button" data-publish>Publier sur le site</button>
+          <a href="/" target="_blank" rel="noopener" class="admin-bar-link"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6"/></svg> <span>Voir la boutique</span></a>
+          <button type="button" class="admin-bar-link" data-logout><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/></svg> <span>Déconnexion</span></button>
         </div>
       </header>
       <div class="dirty" data-dirty hidden>Vous avez modifié des produits. Cliquez sur <strong>Publier sur le site</strong> pour mettre la boutique à jour (environ 1 minute).</div>
+      <div class="admin-body">
+        <nav class="admin-nav" aria-label="Menu admin">
+          <button type="button" data-tab="home" aria-selected="true" class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="full">Accueil</span><span class="short">Accueil</span></button>
+          <button type="button" data-tab="orders" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span class="full">Commandes</span><span class="short">Commandes</span><b data-new-count hidden></b></button>
+          <button type="button" data-tab="products" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="full">Produits</span><span class="short">Produits</span></button>
+          <button type="button" data-tab="stats" aria-selected="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="full">Statistiques</span><span class="short">Stats</span></button>
+        </nav>
+
+      <!-- ACCUEIL -->
+      <main class="panel" data-panel="home">
+        <div class="panel-head"><h1>Accueil</h1></div>
+        <div data-home><div class="empty-state" role="status">Chargement du tableau de bord…</div></div>
+      </main>
 
       <!-- COMMANDES -->
-      <main class="panel" data-panel="orders">
+      <main class="panel" data-panel="orders" hidden>
         <div class="panel-head">
           <h1>Commandes</h1>
           <div class="tools">
@@ -124,6 +134,7 @@ const boot = {
         </div>
         <div data-stats></div>
       </main>
+      </div>
     </div>
 
     <!-- Fiche produit (édition) -->
