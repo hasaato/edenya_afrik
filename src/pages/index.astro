@@ -155,7 +155,7 @@ const jsonLd = {
 </Base>
 
 <style>
-  .hero { background: var(--soft); padding: 36px 0 40px; }
+  .hero { background-color: var(--hero-bg); background-image: var(--hero-pattern); background-size: 48px 48px; padding: 36px 0 40px; }
   .hero-grid { display: grid; gap: 28px; align-items: center; }
   @media (min-width: 900px) { .hero { padding: 64px 0; } .hero-grid { grid-template-columns: 1.15fr .85fr; gap: 64px; } }
   .hero h1 { font-size: clamp(2.1rem, 5.6vw, 3.6rem); line-height: 1.04; letter-spacing: -.035em; margin-bottom: 18px; }
@@ -171,7 +171,7 @@ const jsonLd = {
   .hero-product { border: 1px solid var(--line); }
   .hero-tag { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 14px 16px; font-size: .85rem; border-top: 1px solid var(--line); }
   .hero-tag .price { justify-content: flex-end; }
-  .hero-badge { position: absolute; top: 14px; left: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .82rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 6px 18px rgba(200, 95, 26, .35); }
+  .hero-badge { position: absolute; top: 14px; left: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .82rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
   .hero-badge span { font-size: 1rem; line-height: 1; }
   .hero-tag strong { font-family: var(--font-display); font-size: 1.05rem; }
   .hero-tag .price-now { font-size: 1.05rem; color: var(--brand-dark); }

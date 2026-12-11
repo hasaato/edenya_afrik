@@ -54,7 +54,7 @@ const path = Astro.url.pathname;
   .announce-inner { display: flex; justify-content: center; gap: 32px; padding: 7px 16px; }
   .announce span, .announce a { display: inline-flex; align-items: center; gap: 6px; opacity: .95; }
   @media (max-width: 759px) { .hide-sm { display: none !important; } }
-  .header { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, .96); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+  .header { position: sticky; top: 0; z-index: 40; background: var(--header-bg); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
   .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; }
   .nav { display: none; gap: 28px; font-weight: 500; font-size: .92rem; color: #3b4744; }
   .nav a { padding: 23px 0; border-bottom: 2px solid transparent; }
@@ -65,7 +65,7 @@ const path = Astro.url.pathname;
   .cart-btn { width: auto; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; border: 1px solid var(--line); font-weight: 600; font-size: .9rem; }
   .cart-label { display: none; }
   @media (min-width: 760px) { .cart-label { display: inline; } }
-  .cart-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .7rem; font-weight: 800; display: grid; place-items: center; }
+  .cart-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .7rem; font-weight: 800; display: grid; place-items: center; }
   .cart-count[hidden] { display: none; }
   @media (min-width: 960px) {
     .nav { display: flex; }
