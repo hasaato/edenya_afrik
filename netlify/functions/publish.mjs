@@ -10,7 +10,8 @@ export default async (req) => {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const hook = process.env.NETLIFY_BUILD_HOOK;
-  if (!url || !key || !hook) return json(500, { ok: false, error: 'Configuration manquante (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, NETLIFY_BUILD_HOOK)' });
+  const missing = [['SUPABASE_URL', url], ['SUPABASE_SERVICE_ROLE_KEY', key], ['NETLIFY_BUILD_HOOK', hook]].filter(([, v]) => !v).map(([n]) => n);
+  if (missing.length) return json(500, { ok: false, error: `variable Netlify manquante : ${missing.join(', ')}` });
 
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return json(401, { ok: false, error: 'Non connecté' });
