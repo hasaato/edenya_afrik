@@ -45,5 +45,10 @@
 
 [[redirects]]
   from = "/collections/qualite-garantie"
-  to = "/pages/return-policy"
+  to = "/pages/how-to-pay"
+  status = 301
+
+[[redirects]]
+  from = "/pages/return-policy"
+  to = "/pages/how-to-pay"
   status = 301

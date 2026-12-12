@@ -147,14 +147,15 @@ legend + * { clear: both; }
 .admin-bar-publish[disabled] { opacity: .7; cursor: progress; }
 .admin-bar-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: #f1d9cc; background: none; border: 0; cursor: pointer; min-height: 40px; }
 .admin-bar-link:hover { background: #3d2a1f; color: #fff; }
-.admin-body { display: flex; align-items: flex-start; background: linear-gradient(to right, #f6eee6 228px, #eadfd3 228px 229px, transparent 229px); min-height: calc(100dvh - 60px); }
-.admin-nav { position: sticky; top: 60px; flex: 0 0 228px; display: flex; flex-direction: column; gap: 2px; padding: 16px 12px; }
+.admin-body { display: flex; align-items: flex-start; min-height: calc(100dvh - 60px); }
+/* Menu flottant : une carte qui reste visible pendant le défilement. */
+.admin-nav { position: sticky; top: 76px; flex: 0 0 212px; display: flex; flex-direction: column; gap: 2px; margin: 16px 0 16px 16px; padding: 10px; background: #fff; border: 1px solid #efe4da; border-radius: 18px; box-shadow: 0 10px 30px rgba(42, 26, 18, .12); }
 .admin-nav button { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 0; background: none; font-size: 14px; font-weight: 600; color: #4a3d36; cursor: pointer; text-align: left; min-height: 40px; }
-.admin-nav button:hover { background: #efe3d7; }
-.admin-nav button.on { background: #fff; color: var(--brand-dark); font-weight: 800; box-shadow: 0 1px 2px rgba(42, 26, 18, .08); }
+.admin-nav button:hover { background: #f6eee6; }
+.admin-nav button.on { background: var(--brand-soft, #fff1e8); color: var(--brand-dark); font-weight: 800; }
 .admin-nav button b { margin-left: auto; background: var(--accent); color: var(--on-accent); font-size: 11px; padding: 1px 8px; border-radius: 99px; }
 .admin-nav .short { display: none; }
-.admin-body .panel { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: 0 28px 60px; }
+.admin-body .panel { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: 0 28px 96px; }
 .admin-body .panel-head { padding: 24px 0 4px; }
 .admin-body .panel-head h1 { font-size: 24px; font-weight: 800; }
 .dash-home { display: flex; flex-direction: column; gap: 18px; }
@@ -226,12 +227,13 @@ legend + * { clear: both; }
   .admin-bar { padding: 10px 14px; gap: 10px; }
   .admin-bar-tag, .admin-bar-link span { display: none; }
   .admin-body { background: none; }
-  .admin-nav { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 50; flex-direction: row; justify-content: space-around; padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid #efe4da; }
-  .admin-nav button { flex: 1; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; padding: 6px 2px; position: relative; align-items: center; }
-  .admin-nav button.on { background: none; box-shadow: none; color: var(--brand); }
+  /* Barre flottante, posée au-dessus du badge « Powered by Netlify » (ajouté par Netlify en bas à droite). */
+  .admin-nav { margin: 0; position: fixed; top: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; z-index: 50; flex-direction: row; justify-content: space-around; gap: 4px; padding: 6px; background: #fff; border: 1px solid #efe4da; border-radius: 20px; box-shadow: 0 10px 30px rgba(42, 26, 18, .18); }
+  .admin-nav button { flex: 1; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; padding: 6px 2px; position: relative; align-items: center; border-radius: 14px; }
+  .admin-nav button.on { background: var(--brand-soft, #fff1e8); box-shadow: none; color: var(--brand); }
   .admin-nav .full { display: none; } .admin-nav .short { display: inline; }
   .admin-nav button b { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; padding: 0 6px; font-size: 10px; }
-  .admin-body .panel { padding: 0 14px 96px; }
+  .admin-body .panel { padding: 0 14px 160px; }
   .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash-kpi:nth-child(2) { border-right: 0; }
   .dash-kpi:nth-child(-n+2) { border-bottom: 1px solid #f5ece4; }
@@ -248,4 +250,4 @@ legend + * { clear: both; }
   .admin-bar-publish { padding: 0 12px; font-size: 12px; }
 }
 .adm .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80; background: #2a1a12; color: #fff; padding: 12px 18px; border-radius: 14px; box-shadow: 0 10px 30px rgba(42, 26, 18, .25); font-weight: 700; font-size: 14px; width: max-content; max-width: calc(100vw - 32px); }
-@media (max-width: 900px) { .adm .toast { bottom: 86px; } }
+@media (max-width: 900px) { .adm .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }

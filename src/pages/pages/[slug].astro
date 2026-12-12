@@ -14,17 +14,16 @@ const faq: [string, string][] = [
 
 const pages: Record<string, { title: string; description: string }> = {
   'contact-us': { title: 'Nous contacter', description: 'Contactez Edenya-Afrik par WhatsApp ou téléphone.' },
-  faq: { title: 'Questions fréquentes', description: 'Commande, livraison, paiement et retours : toutes les réponses.' },
+  faq: { title: 'Questions fréquentes', description: 'Commande, livraison et paiement : toutes les réponses.' },
   'about-us': { title: 'À propos d’Edenya-Afrik', description: 'Qui sommes-nous ?' },
   'shipping-delivery': { title: 'Livraison', description: 'Zones, délais et frais de livraison au Bénin.' },
-  'return-policy': { title: 'Retours', description: 'Notre politique de retour.' },
   'how-to-pay': { title: 'Commander et payer', description: 'Comment commander et payer à la livraison.' },
   'terms-and-conditions': { title: 'Conditions générales de vente', description: 'Conditions générales de vente Edenya-Afrik.' },
   confidentiality: { title: 'Politique de confidentialité', description: 'Comment nous utilisons vos données.' },
 };
 
 export function getStaticPaths() {
-  return ['contact-us', 'faq', 'about-us', 'shipping-delivery', 'return-policy', 'how-to-pay', 'terms-and-conditions', 'confidentiality'].map((slug) => ({ params: { slug } }));
+  return ['contact-us', 'faq', 'about-us', 'shipping-delivery', 'how-to-pay', 'terms-and-conditions', 'confidentiality'].map((slug) => ({ params: { slug } }));
 }
 const { slug } = Astro.params as { slug: string };
 const page = pages[slug];
@@ -99,17 +98,6 @@ const jsonLd = slug === 'faq'
       </div>
     )}
 
-    {slug === 'return-policy' && (
-      <div class="prose">
-        <h2>Avant de payer</h2>
-        <p>Vous pouvez ouvrir et vérifier votre colis devant le livreur. Si le produit ne correspond pas à la commande, vous le refusez et ne payez rien.</p>
-        <h2>Changement d’avis</h2>
-        <p>Vous pouvez retourner un produit non utilisé, dans son emballage d’origine, dans les <strong>3 jours</strong> suivant la livraison. Les frais de retour restent alors à votre charge.</p>
-        <h2>Non couvert</h2>
-        <p>Les dommages dus à une mauvaise utilisation ou à une chute ne sont pas couverts.</p>
-      </div>
-    )}
-
     {slug === 'how-to-pay' && (
       <div class="prose">
         <h2>1. Commandez en ligne</h2>
@@ -130,8 +118,8 @@ const jsonLd = slug === 'faq'
         <p>La commande est définitive après l’appel de confirmation de notre équipe. Nous pouvons refuser une commande en cas d’informations incomplètes ou de rupture de stock ; vous en êtes alors informé.</p>
         <h2>Paiement</h2>
         <p>Le paiement se fait à la livraison, en espèces ou par Mobile Money.</p>
-        <h2>Livraison, retours</h2>
-        <p>Voir nos pages <a href="/pages/shipping-delivery">Livraison</a> et <a href="/pages/return-policy">Retours</a>.</p>
+        <h2>Livraison</h2>
+        <p>Voir notre page <a href="/pages/shipping-delivery">Livraison</a>.</p>
       </div>
     )}
 
