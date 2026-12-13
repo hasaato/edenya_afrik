@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import TrustBar from '../../components/TrustBar.astro';
-import { products, categories, shownCategories, byCategory, type Category } from '../../data/products';
+import { products, categories, promoCategory, shownCategories, byCategory, type Category } from '../../data/products';
 
 export function getStaticPaths() {
   return [
-    ...categories.map((c) => ({ params: { slug: c.slug }, props: { cat: c } })),
+    ...[promoCategory, ...categories].map((c) => ({ params: { slug: c.slug }, props: { cat: c } })),
     // ancienne collection YouCan
     { params: { slug: 'meilleurs-produits' }, props: { cat: { slug: 'meilleurs-produits', name: 'Notre sélection', short: 'Notre sélection', blurb: 'Tous nos produits, sélectionnés et testés.', emoji: '⭐' } } },
   ];

@@ -103,12 +103,21 @@ const toProduct = (r: ProductRow): Product => ({
 export const products: Product[] = (await loadRows()).map(toProduct);
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
-export const byCategory = (slug: string) => products.filter((p) => p.category === slug);
+/**
+ * Catégorie « Offres spéciales » : elle n'est pas choisie dans l'admin, elle se remplit toute seule.
+ * Un produit y apparaît (en plus de sa vraie catégorie) s'il a un prix barré, l'offre « 2 achetés = 1 offert »,
+ * ou une étiquette contenant Noël, Promo, Offre, Spécial, Pack, Soldes ou Black Friday.
+ */
+export const promoCategory: Category = { slug: 'offres-speciales', name: 'Offres spéciales', short: 'Offres', blurb: 'Nos offres du moment : prix de fête, packs et bons plans, pour une durée limitée.', emoji: '🎁' };
+const PROMO_BADGE = /no[eë]l|promo|offre|sp[ée]cial|pack|solde|black friday/i;
+export const isPromo = (p: Product) => (p.compareAt ?? 0) > p.price || !!p.offer || PROMO_BADGE.test(p.badge ?? '');
+export const byCategory = (slug: string) =>
+  slug === promoCategory.slug ? products.filter(isPromo) : products.filter((p) => p.category === slug);
 export const discountPct = (p: Product) =>
   p.compareAt && p.compareAt > p.price ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
 export const totalReviews = products.reduce((n, p) => n + p.reviews.length, 0);
 /** Propriétés à passer à <Image> / getImage selon que la photo est locale ou distante. */
 export const imgProps = (src: ImageSrc) => (typeof src === 'string' ? { src, inferSize: true } : { src });
 
-/** Catégories qui ont au moins un produit en ligne (menus, accueil). */
-export const shownCategories = categories.filter((c) => byCategory(c.slug).length > 0);
+/** Catégories qui ont au moins un produit en ligne (menus, accueil), « Offres spéciales » en premier. */
+export const shownCategories = [promoCategory, ...categories].filter((c) => byCategory(c.slug).length > 0);

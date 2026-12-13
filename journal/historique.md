@@ -4,6 +4,17 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 
 ---
 
+## Version 19 · 13/12/2026 · ✅ En ligne
+
+**Catégorie « Offres spéciales »**
+
+- nouvelle catégorie 🎁 « Offres spéciales », en premier sur l'accueil, dans le menu et sur la page des produits (adresse `/collections/offres-speciales`) ;
+- elle se remplit toute seule : un produit y apparaît (en plus de sa vraie catégorie) s'il a un **prix barré**, l'offre **« 2 achetés = 1 offert »**, ou une **étiquette** contenant Noël, Promo, Offre, Spécial, Pack, Soldes ou Black Friday ;
+- pour retirer un produit des offres : enlever son prix barré et changer son étiquette (ex. « Nouveau ») dans l'admin ;
+- sur l'accueil, la carte « Offres spéciales » a un contour orange et montre la photo de la dernière offre.
+
+---
+
 ## Version 18 · `cb99c65` · 13/12/2026 · ✅ En ligne
 
 **Accueil : « Paiement à la réception » dans le bandeau du haut**

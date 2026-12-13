@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard.astro';
 import TrustBar from '../components/TrustBar.astro';
 import Stars from '../components/Stars.astro';
 import Icon from '../components/Icon.astro';
-import { products, shownCategories as categories, byCategory, totalReviews, imgProps } from '../data/products';
+import { products, shownCategories as categories, byCategory, promoCategory, totalReviews, imgProps } from '../data/products';
 import { site, formatPrice } from '../config';
 
 // Produit mis en avant : le premier « best-seller », sinon le premier produit en ligne
@@ -99,12 +99,15 @@ const jsonLd = {
       <div class="section-head"><div><p class="eyebrow">Catégories</p><h2>Explorez nos univers</h2></div></div>
       <div class="cats">
         {categories.map((c) => {
-          const first = byCategory(c.slug)[0];
+          const list = byCategory(c.slug);
+          const isPromoCat = c.slug === promoCategory.slug;
+          // « Offres spéciales » montre sa dernière offre, pour ne pas répéter la photo de la catégorie voisine.
+          const first = isPromoCat ? list[list.length - 1] : list[0];
           return (
-            <a class="cat" href={`/collections/${c.slug}`}>
+            <a class:list={['cat', { 'cat-promo': isPromoCat }]} href={`/collections/${c.slug}`}>
               {first && <Image {...imgProps(first.images[0])} alt="" widths={[200, 320]} sizes="(min-width: 900px) 260px, 45vw" />}
               <div class="cat-body">
-                <strong>{c.name}</strong>
+                <strong>{isPromoCat && <span aria-hidden="true">🎁 </span>}{c.name}</strong>
                 <span>{byCategory(c.slug).length} produit{byCategory(c.slug).length > 1 ? 's' : ''}</span>
               </div>
             </a>
@@ -184,6 +187,8 @@ const jsonLd = {
   .cat-body { display: grid; gap: 1px; }
   .cat-body strong { font-family: var(--font-display); font-size: 1rem; }
   .cat-body span { font-size: .8rem; color: var(--muted); }
+  .cat-promo .cat-body strong { color: var(--accent-dark); }
+  .cat-promo :global(img) { outline: 3px solid var(--accent); outline-offset: -3px; }
   .band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; background: var(--brand-dark); color: #fff; border-radius: 18px; padding: 36px 32px; }
   .band h2 { color: #fff; font-size: clamp(1.5rem, 3.4vw, 2.2rem); margin-bottom: 8px; }
   .band p { margin: 0; opacity: .8; max-width: 46ch; }
