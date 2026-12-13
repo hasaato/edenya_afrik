@@ -4,6 +4,16 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 
 ---
 
+## Version 18 · `cb99c65` · 13/12/2026 · ✅ En ligne
+
+**Accueil : « Paiement à la réception » dans le bandeau du haut**
+
+- la ligne « Livré chez vous au Bénin · Paiement à la réception » au-dessus du titre est retirée ;
+- le bandeau vert affiche « Livraison gratuite à Cotonou & Calavi » puis, juste en dessous, « Paiement à la réception » (aussi sur téléphone).
+- Mis en ligne en même temps, depuis l'admin : offre de Noël jusqu'au 31/12/2026 (drone à 14 000 F « Spécial Noël », nouveau produit « Pack Noël drone + tondeuse » à 21 000 F). **À défaire le 1er janvier** : drone à 15 000 F, pack désactivé.
+
+---
+
 ## Version 17 · `3dacaf0` · 13/12/2026 · ✅ En ligne
 
 **Retrait de l'encadré WhatsApp et des retours, menu admin flottant**

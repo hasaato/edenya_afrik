@@ -4,7 +4,7 @@ Modifications prêtes sur le Mac mais **pas encore en ligne**.
 
 ## En attente
 
-- [ ] **Accueil, bandeau du haut** : la ligne « Livré chez vous au Bénin · Paiement à la réception » au-dessus du titre est retirée ; « Paiement à la réception » est affiché dans le bandeau vert, sous « Livraison gratuite à Cotonou & Calavi » (sur téléphone aussi).
+Rien pour l'instant. (Version 18 mise en ligne le 13/12/2026.)
 
 ## Procédure, une fois l'accès obtenu
 
