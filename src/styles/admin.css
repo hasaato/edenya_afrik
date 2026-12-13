@@ -138,7 +138,7 @@ legend + * { clear: both; }
 .bar-row b { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---- Tableau de bord admin (barre du haut, menu, accueil) — comme Naya Market v1.6.0 ---- */
-.admin-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px; padding: 10px 20px; min-height: 60px; background: #121b45; color: #fff; }
+.admin-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px; padding: 10px 20px; min-height: 60px; background: #0c281c; color: #fff; }
 .admin-brand { display: inline-flex; color: #fff; }
 .admin-bar-tag { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #f1d9cc; }
 .admin-bar-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
@@ -185,7 +185,7 @@ legend + * { clear: both; }
 .dash-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
 .dash-legend span { display: flex; align-items: center; gap: 6px; }
 .dash-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
-.dash-legend i.ca { background: #2a3fa8; } .dash-legend i.pr { height: 3px; background: #e8860c; }
+.dash-legend i.ca { background: #01563b; } .dash-legend i.pr { height: 3px; background: #fb7b28; }
 .dash-chart { width: 100%; height: auto; margin-top: 6px; }
 .dash-note { font-size: 12px; color: var(--muted); margin: 0; }
 .dash-link { background: none; border: 0; padding: 0; font-size: 13px; font-weight: 700; color: var(--brand); cursor: pointer; }
@@ -249,5 +249,5 @@ legend + * { clear: both; }
   .admin-body .input.search { flex: 1; }
   .admin-bar-publish { padding: 0 12px; font-size: 12px; }
 }
-.adm .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80; background: #121b45; color: #fff; padding: 12px 18px; border-radius: 14px; box-shadow: 0 10px 30px rgba(42, 26, 18, .25); font-weight: 700; font-size: 14px; width: max-content; max-width: calc(100vw - 32px); }
+.adm .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80; background: #0c281c; color: #fff; padding: 12px 18px; border-radius: 14px; box-shadow: 0 10px 30px rgba(42, 26, 18, .25); font-weight: 700; font-size: 14px; width: max-content; max-width: calc(100vw - 32px); }
 @media (max-width: 900px) { .adm .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }

@@ -20,13 +20,13 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
   - les étoiles sous le titre sont cachées ;
   - la partie « Avis clients » affiche « Pas encore d'avis sur ce produit. » ;
   - la note n'est plus envoyée à Google tant qu'il n'y a pas d'avis.
-- **Couleurs** (ajouté le 13/12/2026) : nouveau thème « Indigo & Mangue », à la place de « Soleil ».
-  - couleur principale bleu indigo `#2a3fa8`, accent orange mangue `#ff9a1f`, fond bleu très clair, pied de page bleu nuit ;
-  - mêmes couleurs dans l'admin (barre du haut, graphiques) et dans l'icône de l'onglet ;
-  - graphique de l'admin : courbe du bénéfice en orange, pour la distinguer du chiffre d'affaires (bleu).
+- **Couleurs** (ajouté le 13/12/2026) : mêmes couleurs que Naya Market, à la place de « Soleil ».
+  - vert profond `#01563b`, orange vif `#fb7b28`, haut de l'accueil crème `#f9f5ec`, encadrés vert très clair, pied de page vert foncé ;
+  - mêmes couleurs dans l'admin (barre du haut, graphiques), le logo, l'icône de l'onglet et l'image de partage ;
+  - graphique de l'admin : chiffre d'affaires en vert, bénéfice en orange.
 - **Logo** (ajouté le 13/12/2026) : nouveau logo « fleur en mouvement ».
-  - 4 pétales identiques qui tournent (bleu indigo) et un cœur orange mangue, à la place de l'ancienne fleur à 8 pétales ;
-  - nouvelle icône d'onglet (fleur blanche sur carré bleu) et icône pour l'écran d'accueil des téléphones (`apple-touch-icon.png`).
+  - 4 pétales identiques qui tournent (vert) et un cœur orange, à la place de l'ancienne fleur à 8 pétales ;
+  - nouvelle icône d'onglet (fleur blanche sur carré vert) et icône pour l'écran d'accueil des téléphones (`apple-touch-icon.png`).
 - **Partage du lien** (ajouté le 13/12/2026) : quand on partage le lien de la boutique (WhatsApp, Facebook…), l'image affichée est maintenant `public/partage.jpg` (logo, nom, slogan, « Paiement à la livraison · Livraison gratuite Cotonou & Calavi »), et non plus la photo du premier produit.
   - les pages produit gardent la photo de leur produit.
 - **Accueil** (ajouté le 13/12/2026) : plus d'affirmations de ventes tant qu'il n'y en a pas.
