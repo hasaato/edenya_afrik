@@ -4,7 +4,7 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 
 ---
 
-## Version 17 · `3dacaf0` · 12/12/2026 · ⏳ Prête, pas encore en ligne
+## Version 17 · `3dacaf0` · 13/12/2026 · ✅ En ligne
 
 **Retrait de l'encadré WhatsApp et des retours, menu admin flottant**
 

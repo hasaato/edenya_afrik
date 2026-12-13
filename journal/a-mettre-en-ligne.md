@@ -2,11 +2,9 @@
 
 Modifications prêtes sur le Mac mais **pas encore en ligne**.
 
-**Blocage actuel :** le compte GitHub `47ny24dc9j-sketch` n'a que le droit de **lecture** sur le dépôt `hasaato/edenya_afrik`. Il faut que le propriétaire transfère le dépôt ou donne le droit d'écriture (**Write**).
-
 ## En attente
 
-- [ ] **Version 17 · `3dacaf0`** (branche `retire-whatsapp-et-retours`) : encadré WhatsApp retiré, retours retirés, menu admin flottant. Contient aussi, dans les commits suivants de la même branche : la correction des étoiles « 5 · 0 avis », les couleurs de Naya Market, le nouveau logo, l'image de partage du lien et le retrait de « N°1 des ventes ».
+Rien pour l'instant. (Version 17 mise en ligne le 13/12/2026.)
 
 ## Procédure, une fois l'accès obtenu
 
