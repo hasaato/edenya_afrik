@@ -8,7 +8,7 @@ const path = Astro.url.pathname;
 <div class="announce">
   <div class="wrap announce-inner">
     <span><Icon name="truck" size={16} /> Livraison <strong>gratuite</strong> à Cotonou & Calavi</span>
-    <span class="hide-sm"><Icon name="cash" size={16} /> Vous payez <strong>à la réception</strong></span>
+    <span><Icon name="cash" size={16} /> Paiement <strong>à la réception</strong></span>
     <a class="hide-sm" href={`tel:${site.phoneTel}`}><Icon name="phone" size={16} /> {site.phoneDisplay}</a>
   </div>
 </div>
@@ -52,7 +52,10 @@ const path = Astro.url.pathname;
   .announce { background: var(--brand-dark); color: #fff; font-size: .78rem; }
   .announce-inner { display: flex; justify-content: center; gap: 32px; padding: 7px 16px; }
   .announce span, .announce a { display: inline-flex; align-items: center; gap: 6px; opacity: .95; }
-  @media (max-width: 759px) { .hide-sm { display: none !important; } }
+  @media (max-width: 759px) {
+    .hide-sm { display: none !important; }
+    .announce-inner { flex-direction: column; align-items: center; gap: 2px; padding: 6px 16px; }
+  }
   .header { position: sticky; top: 0; z-index: 40; background: var(--header-bg); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
   .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; }
   .nav { display: none; gap: 28px; font-weight: 500; font-size: .92rem; color: #3b4744; }
