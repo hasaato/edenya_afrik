@@ -47,7 +47,7 @@ const jsonLd = {
       {hero && (
         <a class="hero-product" href={`/products/${hero.slug}`}>
           <Image {...imgProps(hero.images[0])} alt={hero.imageAlts[0]} widths={[360, 560, 720]} sizes="(min-width: 900px) 460px, 92vw" loading="eager" fetchpriority="high" />
-          <span class="hero-badge"><span aria-hidden="true">★</span> N°1 des ventes</span>
+          {hero.badge && <span class="hero-badge">{hero.badge}</span>}
           <div class="hero-tag">
             <strong>{hero.shortName}</strong>
             <span class="price"><span class="price-now">{formatPrice(hero.price)}</span>{hero.compareAt && <span class="price-was">{formatPrice(hero.compareAt)}</span>}</span>
@@ -63,8 +63,8 @@ const jsonLd = {
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Nos meilleures ventes</p>
-          <h2>Les coups de cœur de nos clients</h2>
+          <p class="eyebrow">Notre sélection</p>
+          <h2>Nos produits du moment</h2>
         </div>
         <a href="/collections" class="link-more">Tout voir <Icon name="arrow" size={16} /></a>
       </div>

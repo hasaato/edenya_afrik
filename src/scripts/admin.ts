@@ -625,8 +625,8 @@ function salesChart(days: { key: string; ca: number; profit: number }[]) {
   const grid = [0, 1, 2, 3].map((t) => `<line x1="${left}" x2="${w}" y1="${Y((niceMax / 3) * t)}" y2="${Y((niceMax / 3) * t)}" stroke="#f1e4d8"/><text x="${left - 8}" y="${Y((niceMax / 3) * t) + 4}" text-anchor="end" font-size="11" fill="#6b605a">${fmt.format((niceMax / 3) * t)}</text>`).join('');
   const pts = days.map((d, i) => `<g><title>${shortDate(d.key)} — Chiffre d’affaires : ${money(d.ca)} · Bénéfice : ${money(d.profit)}</title><circle cx="${X(i)}" cy="${Y(d.ca)}" r="6" fill="transparent"/>${i % every === 0 || i === days.length - 1 ? `<text x="${X(i)}" y="${h - 8}" text-anchor="${i === days.length - 1 && days.length > 1 ? 'end' : 'middle'}" font-size="11" fill="#6b605a">${shortDate(d.key)}</text>` : ''}</g>`).join('');
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Chiffre d’affaires et bénéfice par jour" class="dash-chart">${grid}
-    <path d="${line('ca')} L${X(days.length - 1)} ${bottom} L${X(0)} ${bottom} Z" fill="#ef5b2a" fill-opacity="0.1"/>
-    <path d="${line('ca')}" fill="none" stroke="#ef5b2a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="${line('ca')} L${X(days.length - 1)} ${bottom} L${X(0)} ${bottom} Z" fill="#b5482a" fill-opacity="0.1"/>
+    <path d="${line('ca')}" fill="none" stroke="#b5482a" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="${line('profit')}" fill="none" stroke="#1d7a55" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>${pts}</svg>`;
 }
 const LANE_LABELS: Partial<Record<Status, string>> = { nouvelle: 'Nouvelles', confirmée: 'Confirmées', expédiée: 'Expédiées', livrée: 'Livrées' };
@@ -696,7 +696,7 @@ function renderHome() {
     </div>
 
     <section class="dash-card dash-kpis" aria-label="Chiffres clés">
-      ${kpis.map((k) => `<div class="dash-kpi"><span title="${esc(k.hint)}">${k.label}</span><div><strong>${k.value}</strong>${k.d ? `<em class="${k.d.up ? 'up' : 'down'}">${k.d.text}</em>` : ''}</div><svg viewBox="0 0 160 34" preserveAspectRatio="none" aria-hidden="true"><path d="${k.spark}" fill="none" stroke="#ef5b2a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>`).join('')}
+      ${kpis.map((k) => `<div class="dash-kpi"><span title="${esc(k.hint)}">${k.label}</span><div><strong>${k.value}</strong>${k.d ? `<em class="${k.d.up ? 'up' : 'down'}">${k.d.text}</em>` : ''}</div><svg viewBox="0 0 160 34" preserveAspectRatio="none" aria-hidden="true"><path d="${k.spark}" fill="none" stroke="#b5482a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>`).join('')}
     </section>
 
     <div class="dash-row">

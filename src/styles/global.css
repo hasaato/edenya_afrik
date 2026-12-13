@@ -1,18 +1,18 @@
 :root {
-  /* Thème « Soleil » */
-  --bg: #ffffff;
+  /* Thème « Terre cuite » */
+  --bg: #fffdfa;
   --surface: #ffffff;
-  --ink: #1f1a17;
-  --muted: #6b605a;
-  --line: #f1e4d8;
-  --soft: #fff5ea;
-  --brand: #ef5b2a;
-  --brand-dark: #c8431a;
-  --brand-soft: #ffe9de;
-  --accent: #ffbe2e;
-  --accent-dark: #a86d00;
-  --accent-soft: #fff3d1;
-  --on-accent: #3d2a00;
+  --ink: #2a201b;
+  --muted: #6e625a;
+  --line: #eee2d6;
+  --soft: #faf4ee;
+  --brand: #b5482a;
+  --brand-dark: #8f3519;
+  --brand-soft: #f8e6dd;
+  --accent: #e2a93b;
+  --accent-dark: #8c6210;
+  --accent-soft: #faefd6;
+  --on-accent: #3b2900;
   --wa: #1fa855;
   --wa-dark: #178a45;
   --star: #f2a516;
@@ -25,9 +25,9 @@
   --font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Poppins', 'Nunito', system-ui, sans-serif;
   --header-bg: rgba(255, 255, 255, .96);
-  --footer-bg: #2a1a12;
-  --footer-ink: #f1d9cc;
-  --hero-bg: #fff5ea;
+  --footer-bg: #2b1c15;
+  --footer-ink: #efdccf;
+  --hero-bg: #f7efe6;
   --hero-pattern: none;
 }
 

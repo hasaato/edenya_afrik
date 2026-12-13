@@ -8,7 +8,7 @@ export function getStaticPaths() {
   return [
     ...categories.map((c) => ({ params: { slug: c.slug }, props: { cat: c } })),
     // ancienne collection YouCan
-    { params: { slug: 'meilleurs-produits' }, props: { cat: { slug: 'meilleurs-produits', name: 'Meilleures ventes', short: 'Meilleures ventes', blurb: 'Les produits préférés de nos clients.', emoji: '⭐' } } },
+    { params: { slug: 'meilleurs-produits' }, props: { cat: { slug: 'meilleurs-produits', name: 'Notre sélection', short: 'Notre sélection', blurb: 'Tous nos produits, sélectionnés et testés.', emoji: '⭐' } } },
   ];
 }
 const { cat } = Astro.props as { cat: Category };
