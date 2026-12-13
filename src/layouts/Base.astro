@@ -31,7 +31,8 @@ const catalogData = await Promise.all(
     url: `/products/${p.slug}`,
   })),
 );
-const ogImage = image ?? (products[0] ? (await getImage({ ...imgProps(products[0].images[0]), width: 1200, format: 'jpg' })).src : '/favicon.svg');
+// Image de partage (WhatsApp, Facebook…) : celle du produit sur une page produit, sinon l'image de la boutique avec le logo.
+const ogImage = image ?? '/partage.jpg';
 const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
@@ -52,6 +53,7 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(ogImage, site.url).href} />
+    {!image && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Edenya-Afrik – Le bon produit, livré chez vous" /></>}
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

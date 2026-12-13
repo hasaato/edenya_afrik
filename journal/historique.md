@@ -27,6 +27,8 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 - **Logo** (ajouté le 13/12/2026) : nouveau logo « fleur en mouvement ».
   - 4 pétales identiques qui tournent (bleu indigo) et un cœur orange mangue, à la place de l'ancienne fleur à 8 pétales ;
   - nouvelle icône d'onglet (fleur blanche sur carré bleu) et icône pour l'écran d'accueil des téléphones (`apple-touch-icon.png`).
+- **Partage du lien** (ajouté le 13/12/2026) : quand on partage le lien de la boutique (WhatsApp, Facebook…), l'image affichée est maintenant `public/partage.jpg` (logo, nom, slogan, « Paiement à la livraison · Livraison gratuite Cotonou & Calavi »), et non plus la photo du premier produit.
+  - les pages produit gardent la photo de leur produit.
 - **Accueil** (ajouté le 13/12/2026) : plus d'affirmations de ventes tant qu'il n'y en a pas.
   - l'étiquette « N°1 des ventes » sur le produit mis en avant est remplacée par l'étiquette choisie dans l'admin (ex. « Nouveau ») ;
   - « Nos meilleures ventes / Les coups de cœur de nos clients » devient « Notre sélection / Nos produits du moment » ;
