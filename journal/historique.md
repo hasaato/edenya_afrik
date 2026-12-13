@@ -16,6 +16,10 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 - **Admin** : le menu n'est plus caché par le badge « Powered by Netlify ».
   - sur téléphone : barre arrondie flottante, au-dessus du badge ;
   - sur ordinateur : carte flottante à gauche, toujours visible.
+- **Fiche produit** (ajouté le 13/12/2026) : plus d'étoiles « 5 · 0 avis » quand un produit n'a encore aucun avis.
+  - les étoiles sous le titre sont cachées ;
+  - la partie « Avis clients » affiche « Pas encore d'avis sur ce produit. » ;
+  - la note n'est plus envoyée à Google tant qu'il n'y a pas d'avis.
 
 ---
 

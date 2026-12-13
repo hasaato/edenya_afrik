@@ -26,8 +26,11 @@ const jsonLd = {
   sku: p.slug,
   brand: { '@type': 'Brand', name: site.name },
   category: cat.name,
-  aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews.length },
-  review: p.reviews.slice(0, 3).map((r) => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewBody: r.text, reviewRating: { '@type': 'Rating', ratingValue: r.rating } })),
+  // Pas de note affichée tant qu'aucun client n'a donné d'avis.
+  ...(p.reviews.length > 0 && {
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews.length },
+    review: p.reviews.slice(0, 3).map((r) => ({ '@type': 'Review', author: { '@type': 'Person', name: r.name }, reviewBody: r.text, reviewRating: { '@type': 'Rating', ratingValue: r.rating } })),
+  }),
   offers: {
     '@type': 'Offer',
     price: p.price,
@@ -64,7 +67,7 @@ const jsonLd = {
     </div>
 
     <div class="info">
-      <a href="#avis" class="rating-link"><Stars rating={p.rating} count={p.reviews.length} /></a>
+      {p.reviews.length > 0 && <a href="#avis" class="rating-link"><Stars rating={p.rating} count={p.reviews.length} /></a>}
       <h1>{p.name}</h1>
       <p class="promise">{p.promise}</p>
 
@@ -158,10 +161,14 @@ const jsonLd = {
 
     <div class="detail-side" id="avis">
       <h2>Avis clients</h2>
-      <div class="rating-summary">
-        <span class="big">{p.rating.toString().replace('.', ',')}</span>
-        <div><Stars rating={p.rating} size="1.1rem" /><span class="muted">{p.reviews.length} avis vérifiés</span></div>
-      </div>
+      {p.reviews.length > 0 ? (
+        <div class="rating-summary">
+          <span class="big">{p.rating.toString().replace('.', ',')}</span>
+          <div><Stars rating={p.rating} size="1.1rem" /><span class="muted">{p.reviews.length} avis vérifiés</span></div>
+        </div>
+      ) : (
+        <p class="muted">Pas encore d’avis sur ce produit.</p>
+      )}
       {p.reviews.map((r) => (
         <article class="rev">
           <div class="rev-head"><strong>{r.name}</strong><Stars rating={r.rating} size=".8rem" /></div>

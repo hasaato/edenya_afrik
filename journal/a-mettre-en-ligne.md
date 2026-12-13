@@ -6,7 +6,7 @@ Modifications prêtes sur le Mac mais **pas encore en ligne**.
 
 ## En attente
 
-- [ ] **Version 17 · `3dacaf0`** (branche `retire-whatsapp-et-retours`) : encadré WhatsApp retiré, retours retirés, menu admin flottant.
+- [ ] **Version 17 · `3dacaf0`** (branche `retire-whatsapp-et-retours`) : encadré WhatsApp retiré, retours retirés, menu admin flottant. Contient aussi la correction des étoiles « 5 · 0 avis » (commit suivant, même branche).
 
 ## Procédure, une fois l'accès obtenu
 
