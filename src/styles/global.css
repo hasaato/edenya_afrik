@@ -1,18 +1,18 @@
 :root {
-  /* Thème « Vert & Or » */
+  /* Thème « Indigo & Mangue » */
   --bg: #ffffff;
   --surface: #ffffff;
-  --ink: #14201b;
-  --muted: #5b6a63;
-  --line: #dfeae3;
-  --soft: #f3f8f4;
-  --brand: #0e7a55;
-  --brand-dark: #0a5c40;
-  --brand-soft: #e1f3ea;
-  --accent: #f5b70a;
-  --accent-dark: #8a6400;
-  --accent-soft: #fff4d1;
-  --on-accent: #3a2a00;
+  --ink: #161a2b;
+  --muted: #5d6378;
+  --line: #e2e6f3;
+  --soft: #f4f6fd;
+  --brand: #2a3fa8;
+  --brand-dark: #1d2e80;
+  --brand-soft: #e5e9fb;
+  --accent: #ff9a1f;
+  --accent-dark: #a85c00;
+  --accent-soft: #fff0dc;
+  --on-accent: #3d2300;
   --wa: #1fa855;
   --wa-dark: #178a45;
   --star: #f2a516;
@@ -20,14 +20,14 @@
   --radius: 22px;
   --radius-sm: 16px;
   --btn-radius: 999px;
-  --shadow: 0 1px 2px rgba(20, 32, 27, .04), 0 6px 20px rgba(20, 32, 27, .05);
+  --shadow: 0 1px 2px rgba(22, 26, 43, .04), 0 6px 20px rgba(22, 26, 43, .05);
   --wrap: 1180px;
   --font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Poppins', 'Nunito', system-ui, sans-serif;
   --header-bg: rgba(255, 255, 255, .96);
-  --footer-bg: #0b3326;
-  --footer-ink: #d4e9de;
-  --hero-bg: #eef6f1;
+  --footer-bg: #121b45;
+  --footer-ink: #d6dcf5;
+  --hero-bg: #eef1fc;
   --hero-pattern: none;
 }
 

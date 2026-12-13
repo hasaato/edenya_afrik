@@ -20,10 +20,10 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
   - les étoiles sous le titre sont cachées ;
   - la partie « Avis clients » affiche « Pas encore d'avis sur ce produit. » ;
   - la note n'est plus envoyée à Google tant qu'il n'y a pas d'avis.
-- **Couleurs** (ajouté le 13/12/2026) : nouveau thème « Vert & Or », à la place de « Soleil ».
-  - couleur principale vert profond `#0e7a55`, accent doré `#f5b70a`, fond vert très clair, pied de page vert foncé ;
+- **Couleurs** (ajouté le 13/12/2026) : nouveau thème « Indigo & Mangue », à la place de « Soleil ».
+  - couleur principale bleu indigo `#2a3fa8`, accent orange mangue `#ff9a1f`, fond bleu très clair, pied de page bleu nuit ;
   - mêmes couleurs dans l'admin (barre du haut, graphiques) et dans l'icône de l'onglet ;
-  - graphique de l'admin : courbe du bénéfice en doré, pour la distinguer du chiffre d'affaires (vert).
+  - graphique de l'admin : courbe du bénéfice en orange, pour la distinguer du chiffre d'affaires (bleu).
 - **Accueil** (ajouté le 13/12/2026) : plus d'affirmations de ventes tant qu'il n'y en a pas.
   - l'étiquette « N°1 des ventes » sur le produit mis en avant est remplacée par l'étiquette choisie dans l'admin (ex. « Nouveau ») ;
   - « Nos meilleures ventes / Les coups de cœur de nos clients » devient « Notre sélection / Nos produits du moment » ;
