@@ -6,7 +6,7 @@ Modifications prêtes sur le Mac mais **pas encore en ligne**.
 
 ## En attente
 
-- [ ] **Version 17 · `3dacaf0`** (branche `retire-whatsapp-et-retours`) : encadré WhatsApp retiré, retours retirés, menu admin flottant. Contient aussi, dans les commits suivants de la même branche : la correction des étoiles « 5 · 0 avis », le thème « Indigo & Mangue » et le retrait de « N°1 des ventes ».
+- [ ] **Version 17 · `3dacaf0`** (branche `retire-whatsapp-et-retours`) : encadré WhatsApp retiré, retours retirés, menu admin flottant. Contient aussi, dans les commits suivants de la même branche : la correction des étoiles « 5 · 0 avis », le thème « Indigo & Mangue », le nouveau logo et le retrait de « N°1 des ventes ».
 
 ## Procédure, une fois l'accès obtenu
 

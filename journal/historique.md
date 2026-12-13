@@ -24,6 +24,9 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
   - couleur principale bleu indigo `#2a3fa8`, accent orange mangue `#ff9a1f`, fond bleu très clair, pied de page bleu nuit ;
   - mêmes couleurs dans l'admin (barre du haut, graphiques) et dans l'icône de l'onglet ;
   - graphique de l'admin : courbe du bénéfice en orange, pour la distinguer du chiffre d'affaires (bleu).
+- **Logo** (ajouté le 13/12/2026) : nouveau logo « fleur en mouvement ».
+  - 4 pétales identiques qui tournent (bleu indigo) et un cœur orange mangue, à la place de l'ancienne fleur à 8 pétales ;
+  - nouvelle icône d'onglet (fleur blanche sur carré bleu) et icône pour l'écran d'accueil des téléphones (`apple-touch-icon.png`).
 - **Accueil** (ajouté le 13/12/2026) : plus d'affirmations de ventes tant qu'il n'y en a pas.
   - l'étiquette « N°1 des ventes » sur le produit mis en avant est remplacée par l'étiquette choisie dans l'admin (ex. « Nouveau ») ;
   - « Nos meilleures ventes / Les coups de cœur de nos clients » devient « Notre sélection / Nos produits du moment » ;
