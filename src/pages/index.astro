@@ -5,13 +5,16 @@ import ProductCard from '../components/ProductCard.astro';
 import TrustBar from '../components/TrustBar.astro';
 import Stars from '../components/Stars.astro';
 import Icon from '../components/Icon.astro';
-import { products, shownCategories as categories, byCategory, promoCategory, totalReviews, imgProps } from '../data/products';
+import { products, shownCategories as categories, byCategory, promoCategory, totalReviews, imgProps, productVideos, homeBanner } from '../data/products';
 import { site, formatPrice } from '../config';
 
 // Produit mis en avant : le premier « best-seller », sinon le premier produit en ligne
 const featuredList = products.filter((p) => p.featured);
 const featured = featuredList.length ? featuredList : products;
 const hero = featured[0];
+// Bannière vidéo (voir `homeBanner`) : produit en ligne + vidéo + date pas dépassée
+const bannerProduct = homeBanner && new Date() < new Date(homeBanner.until) ? products.find((p) => p.slug === homeBanner.slug) : undefined;
+const bannerVideo = bannerProduct ? productVideos[bannerProduct.slug] : undefined;
 const avg = totalReviews ? products.reduce((s, p) => s + p.rating * p.reviews.length, 0) / totalReviews : 0;
 const reviews = products.flatMap((p) => p.reviews.filter((r) => r.rating === 5).slice(0, 2).map((r) => ({ ...r, product: p })));
 
@@ -27,6 +30,30 @@ const jsonLd = {
 };
 ---
 <Base jsonLd={jsonLd}>
+  {homeBanner && bannerProduct && bannerVideo ? (
+  <section class="hero hero-banner">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="banner-kicker"><span aria-hidden="true">🎁</span> {homeBanner.kicker}</p>
+        <h1>{homeBanner.title[0]}<br /><span>{homeBanner.title[1]}</span></h1>
+        <p class="lead">{homeBanner.lead}</p>
+        <p class="banner-price">
+          <span class="price-now">{formatPrice(bannerProduct.price)}</span>
+          {bannerProduct.compareAt && bannerProduct.compareAt > bannerProduct.price && <span class="price-was">{formatPrice(bannerProduct.compareAt)}</span>}
+          {bannerProduct.badge && <span class="banner-badge">{bannerProduct.badge}</span>}
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href={`/products/${bannerProduct.slug}`}>{homeBanner.cta} <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href="/collections">Voir toute la boutique</a>
+        </div>
+        <p class="banner-trust"><Icon name="check" size={16} /> Aucune avance : vous vérifiez votre colis, puis vous payez.</p>
+      </div>
+      <a class="banner-media" href={`/products/${bannerProduct.slug}`} aria-label={`Voir ${bannerProduct.shortName}`}>
+        <video src={bannerVideo.src} poster={bannerVideo.poster} autoplay muted loop playsinline preload="auto" aria-label={bannerVideo.label}></video>
+      </a>
+    </div>
+  </section>
+  ) : (
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
@@ -55,6 +82,8 @@ const jsonLd = {
       )}
     </div>
   </section>
+
+  )}
 
   <div class="wrap"><TrustBar /></div>
 
@@ -164,6 +193,17 @@ const jsonLd = {
   .hero-badge { position: absolute; top: 14px; left: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: .82rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
   .hero-badge span { font-size: 1rem; line-height: 1; }
   .hero-tag strong { font-family: var(--font-display); font-size: 1.05rem; }
+  /* Bannière vidéo */
+  .hero-banner .hero-grid { gap: 22px; }
+  .banner-media { display: block; border-radius: 18px; overflow: hidden; background: var(--brand); box-shadow: 0 14px 40px rgba(0, 0, 0, .16); }
+  .banner-media video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  @media (max-width: 899px) { .hero-banner .banner-media { order: -1; } .hero-banner { padding-top: 18px; } }
+  .banner-kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft, #ffe9d4); color: var(--accent-dark, #a34d16); font-weight: 800; font-size: .9rem; }
+  .banner-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+  .banner-price .price-now { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--accent-dark, #a34d16); }
+  .banner-price .price-was { color: var(--muted); text-decoration: line-through; }
+  .banner-badge { padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 800; }
+  .banner-trust { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .9rem; color: var(--muted); }
   .hero-tag .price-now { font-size: 1.05rem; color: var(--brand-dark); }
   .spot { display: grid; gap: 24px; align-items: center; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
   @media (min-width: 860px) { .spot { grid-template-columns: 1fr 1fr; gap: 48px; padding: 20px 48px 20px 20px; } }

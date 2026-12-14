@@ -129,3 +129,17 @@ export const shownCategories = [promoCategory, ...categories].filter((c) => byCa
 export const productVideos: Record<string, { src: string; poster: string; label: string }> = {
   'drone-e99-camera': { src: '/videos/drone-e99.mp4', poster: '/videos/drone-e99.jpg', label: 'Vidéo : le drone décolle de la main puis vole, puis le logo Edenya-Afrik' },
 };
+
+/**
+ * Bannière vidéo en haut de l'accueil (remplace le titre « Le bon produit, livré chez vous. »).
+ * S'affiche seulement si le produit est en ligne et a une vidéo dans `productVideos`, et jusqu'à la date `until` (exclue) :
+ * à la première publication après cette date, l'accueil d'origine revient tout seul. Mettre `null` pour la retirer.
+ */
+export const homeBanner: { slug: string; kicker: string; title: [string, string]; lead: string; cta: string; until: string } | null = {
+  slug: 'drone-e99-camera',
+  kicker: 'Le cadeau star des fêtes',
+  title: ['Cette année,', 'offrez le ciel.'],
+  lead: 'Mini drone avec caméra, facile à piloter, livré dans sa sacoche avec 2 batteries.',
+  cta: 'Je le veux',
+  until: '2027-01-01',
+};
