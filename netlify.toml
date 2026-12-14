@@ -27,6 +27,17 @@
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex, nofollow"
 
+# Ancienne adresse du drone (renommé le 14/12/2026 : il n'a qu'une caméra)
+[[redirects]]
+  from = "/products/drone-e99-double-camera/*"
+  to = "/products/drone-e99-camera/"
+  status = 301
+
+[[redirects]]
+  from = "/products/drone-e99-double-camera"
+  to = "/products/drone-e99-camera/"
+  status = 301
+
 # Anciennes adresses YouCan -> nouvelles pages
 [[redirects]]
   from = "/cart"
