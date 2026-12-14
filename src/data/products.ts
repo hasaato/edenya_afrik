@@ -127,5 +127,5 @@ export const shownCategories = [promoCategory, ...categories].filter((c) => byCa
  * Fichiers dans `public/videos/`. La clé est l'adresse (slug) du produit : à mettre à jour si on la change dans l'admin.
  */
 export const productVideos: Record<string, { src: string; poster: string; label: string }> = {
-  'drone-e99-camera': { src: '/videos/drone-e99.mp4', poster: '/videos/drone-e99.jpg', label: 'Vidéo : le drone décolle de la main puis vole' },
+  'drone-e99-camera': { src: '/videos/drone-e99.mp4', poster: '/videos/drone-e99.jpg', label: 'Vidéo : le drone décolle de la main puis vole, puis le logo Edenya-Afrik' },
 };
