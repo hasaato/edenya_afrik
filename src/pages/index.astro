@@ -97,7 +97,7 @@ const jsonLd = {
         <a href="/collections" class="link-more">Tout voir <Icon name="arrow" size={16} /></a>
       </div>
       {featured.length > 1 ? (
-        <div class="grid grid-4">
+        <div class:list={['grid', featured.length >= 4 ? 'grid-4' : 'grid-few']}>
           {featured.map((p, i) => <ProductCard product={p} eager={i < 2} />)}
         </div>
       ) : hero && (
@@ -205,6 +205,8 @@ const jsonLd = {
   .banner-badge { padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 800; }
   .banner-trust { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .9rem; color: var(--muted); }
   .hero-tag .price-now { font-size: 1.05rem; color: var(--brand-dark); }
+  /* 2 ou 3 produits du moment : cartes de taille normale, sans grands vides sur ordinateur */
+  @media (min-width: 760px) { .grid-few { grid-template-columns: repeat(auto-fill, minmax(0, 300px)); } }
   .spot { display: grid; gap: 24px; align-items: center; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
   @media (min-width: 860px) { .spot { grid-template-columns: 1fr 1fr; gap: 48px; padding: 20px 48px 20px 20px; } }
   .spot-media { display: block; border-radius: 12px; overflow: hidden; background: var(--soft); }
