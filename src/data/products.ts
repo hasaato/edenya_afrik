@@ -121,3 +121,11 @@ export const imgProps = (src: ImageSrc) => (typeof src === 'string' ? { src, inf
 
 /** Catégories qui ont au moins un produit en ligne (menus, accueil), « Offres spéciales » en premier. */
 export const shownCategories = [promoCategory, ...categories].filter((c) => byCategory(c.slug).length > 0);
+
+/**
+ * Courtes vidéos affichées dans la galerie d'une fiche produit (2e position, sans son, en boucle).
+ * Fichiers dans `public/videos/`. La clé est l'adresse (slug) du produit : à mettre à jour si on la change dans l'admin.
+ */
+export const productVideos: Record<string, { src: string; poster: string; label: string }> = {
+  'drone-e99-camera': { src: '/videos/drone-e99.mp4', poster: '/videos/drone-e99.jpg', label: 'Vidéo : le drone décolle de la main puis vole' },
+};

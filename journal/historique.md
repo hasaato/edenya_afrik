@@ -4,6 +4,16 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 
 ---
 
+## Version 20 · 15/12/2026 · ✅ En ligne
+
+**Drone : vraies photos, une seule caméra, petite vidéo**
+
+- Le vrai drone n'a qu'**une caméra** : « double caméra » retiré partout (fiche drone, pack, pubs).
+- Les photos du drone sont remplacées par les **vraies** (kit complet sur fond propre, décollage depuis la main, en vol). Le pack a une nouvelle image avec le vrai drone.
+- Nouvelle adresse de la page : `/products/drone-e99-camera/`. L'ancienne (`…/drone-e99-double-camera/`) redirige vers la nouvelle.
+- **Courte vidéo** (10 s, sans son, en boucle) en 2e position dans la galerie du drone. Elle se lance seule quand on arrive dessus. Fichiers : `public/videos/drone-e99.mp4` et `drone-e99.jpg`.
+  - Pour ajouter une vidéo à un autre produit : mettre le fichier dans `public/videos/` et ajouter une ligne dans `productVideos` (`src/data/products.ts`). Si on change l'adresse du produit dans l'admin, il faut aussi changer la clé à cet endroit.
+
 ## Version 19 · 13/12/2026 · ✅ En ligne
 
 **Catégorie « Offres spéciales »**
