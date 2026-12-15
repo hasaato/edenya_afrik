@@ -4,6 +4,14 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 
 ---
 
+## Version 21 · `5302de5` · 15/12/2026 · ✅ En ligne
+
+Rupture de stock.
+- Pour mettre un produit en rupture : admin → Produits → Modifier → champ « Étiquette » : écrire **Rupture de stock**, Enregistrer, puis « Publier sur le site ».
+- Le produit reste visible (en fin de liste), marqué « Rupture de stock », sans bouton de commande ; il est retiré des paniers et la commande est refusée côté serveur.
+- Pour le remettre en vente : vider l'étiquette (ou remettre « Nouveau »), Enregistrer, Publier.
+- Projecteur M300 mis en rupture de stock.
+
 ## Version 20 · 15/12/2026 · ✅ En ligne
 
 **Drone : vraies photos, une seule caméra, petite vidéo**
@@ -132,9 +140,3 @@ Retrait de la garantie d'échange sous 7 jours.
 ## Version 1 · `316150a` · 10/12/2026 · ✅ En ligne
 
 Nouvelle boutique Edenya-Afrik (Astro, Netlify, Supabase), en remplacement de l'ancienne boutique YouCan.
-
-### Rupture de stock (15/12/2026)
-- Pour mettre un produit en rupture : admin → Produits → Modifier → champ « Étiquette » : écrire **Rupture de stock**, Enregistrer, puis « Publier sur le site ».
-- Le produit reste visible (en fin de liste), marqué « Rupture de stock », sans bouton de commande ; il est retiré des paniers et la commande est refusée côté serveur.
-- Pour le remettre en vente : vider l'étiquette (ou remettre « Nouveau »), Enregistrer, Publier.
-- Projecteur M300 mis en rupture de stock.
