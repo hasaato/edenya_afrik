@@ -100,7 +100,14 @@ const toProduct = (r: ProductRow): Product => ({
   featured: r.featured,
 });
 
-export const products: Product[] = (await loadRows()).map(toProduct);
+/**
+ * Rupture de stock : dans l'admin, écrire « Rupture de stock » (ou « Épuisé ») dans le champ « Étiquette ».
+ * Le produit reste visible, marqué « Rupture de stock », mais on ne peut plus le commander. Vider l'étiquette pour le remettre en vente.
+ */
+export const isSoldOut = (p: { badge?: string | null }) => /rupture|[ée]puis[ée]/i.test(p.badge ?? '');
+
+// Les produits en rupture passent en fin de liste.
+export const products: Product[] = (await loadRows()).map(toProduct).sort((a, b) => Number(isSoldOut(a)) - Number(isSoldOut(b)));
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 /**

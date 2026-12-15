@@ -69,11 +69,11 @@ async function loadCatalog(slugs, url, headers) {
     return Object.fromEntries(seed.filter((p) => slugs.includes(p.slug)).map((p) => [p.slug, { name: p.short_name, price: p.price, offer: p.offer, purchase: 0, delivery: 0 }]));
   }
   const list = slugs.map((s) => `"${s.replace(/"/g, '')}"`).join(',');
-  const r = await fetch(`${url}/rest/v1/products?select=slug,short_name,price,offer,active,product_costs(purchase_price,delivery_cost)&slug=in.(${encodeURIComponent(list)})`, { headers });
+  const r = await fetch(`${url}/rest/v1/products?select=slug,short_name,price,offer,active,badge,product_costs(purchase_price,delivery_cost)&slug=in.(${encodeURIComponent(list)})`, { headers });
   if (!r.ok) throw new Error(`products ${r.status}: ${await r.text()}`);
   const rows = await r.json();
   return Object.fromEntries(
-    rows.filter((p) => p.active).map((p) => {
+    rows.filter((p) => p.active && !/rupture|[ée]puis[ée]/i.test(p.badge ?? '')).map((p) => {
       const c = Array.isArray(p.product_costs) ? p.product_costs[0] : p.product_costs;
       return [p.slug, { name: p.short_name, price: p.price, offer: p.offer, purchase: c?.purchase_price ?? 0, delivery: c?.delivery_cost ?? 0 }];
     }),

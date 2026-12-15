@@ -2,18 +2,20 @@
 import { Image } from 'astro:assets';
 import Stars from './Stars.astro';
 import { formatPrice } from '../config';
-import { discountPct, type Product, imgProps, categories } from '../data/products';
+import { discountPct, type Product, imgProps, categories, isSoldOut } from '../data/products';
 interface Props { product: Product; eager?: boolean }
 const { product: p, eager = false } = Astro.props;
 const pct = discountPct(p);
 const cat = categories.find((c) => c.slug === p.category);
+const soldOut = isSoldOut(p);
 ---
-<article class="pcard">
+<article class:list={['pcard', { soldout: soldOut }]}>
   <a href={`/products/${p.slug}`} class="pcard-media" aria-label={p.shortName}>
     <Image {...imgProps(p.images[0])} alt={p.imageAlts[0]} widths={[240, 360, 480]} sizes="(min-width: 1060px) 280px, (min-width: 760px) 33vw, 50vw" loading={eager ? 'eager' : 'lazy'} />
     <div class="pcard-tags">
-      {pct > 0 && <span class="pill pill-accent">-{pct}%</span>}
-      {p.offer && <span class="pill pill-brand">{p.offer.label}</span>}
+      {soldOut && <span class="pill pill-out">Rupture de stock</span>}
+      {!soldOut && pct > 0 && <span class="pill pill-accent">-{pct}%</span>}
+      {!soldOut && p.offer && <span class="pill pill-brand">{p.offer.label}</span>}
     </div>
   </a>
   <div class="pcard-body">
@@ -24,7 +26,9 @@ const cat = categories.find((c) => c.slug === p.category);
       {p.compareAt && <span class="price-was">{formatPrice(p.compareAt)}</span>}
     </div>
     {p.reviews.length > 0 && <Stars rating={p.rating} count={p.reviews.length} size=".8rem" />}
-    <button class="btn btn-ghost pcard-add" type="button" data-add={p.slug}>+ Ajouter au panier</button>
+    {soldOut
+      ? <button class="btn btn-ghost pcard-add" type="button" disabled>Rupture de stock</button>
+      : <button class="btn btn-ghost pcard-add" type="button" data-add={p.slug}>+ Ajouter au panier</button>}
   </div>
 </article>
 <style>
@@ -41,5 +45,8 @@ const cat = categories.find((c) => c.slug === p.category);
   .pcard-body .price-was { font-size: .8rem; }
   .pcard-add { margin-top: auto; min-height: 42px; font-size: .86rem; padding: 0 12px; }
   .pcard-body :global(.stars) { margin-bottom: 4px; }
+  .soldout .pcard-media :global(img) { filter: grayscale(.6); opacity: .75; }
+  .soldout .pcard-add { opacity: .6; cursor: not-allowed; }
+  .pill-out { background: #2b2b2b; color: #fff; }
   @media (max-width: 420px) { .pcard-body :global(.stars span:last-child) { display: none; } }
 </style>

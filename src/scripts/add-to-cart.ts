@@ -12,8 +12,9 @@ export function toast(html: string) {
 }
 
 export function addAndNotify(slug: string, qty = 1) {
-  add(slug, qty);
   const item = catalog()[slug];
+  if (!item || item.soldOut) return toast('Désolé, ce produit est en rupture de stock.');
+  add(slug, qty);
   track('AddToCart', { content_ids: [slug], value: item.price * qty, currency: 'XOF' });
   toast(`✓ ${item.name} ajouté <a href="/panier">Voir le panier</a>`);
 }

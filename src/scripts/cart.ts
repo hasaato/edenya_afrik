@@ -8,6 +8,7 @@ export type CatalogItem = {
   offer?: 'buy2get1';
   image: string;
   url: string;
+  soldOut?: boolean;
 };
 export type CartLine = { slug: string; qty: number };
 
@@ -26,7 +27,7 @@ export function read(): CartLine[] {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
     const cat = catalog();
-    return Array.isArray(raw) ? raw.filter((l) => cat[l.slug] && l.qty > 0) : [];
+    return Array.isArray(raw) ? raw.filter((l) => cat[l.slug] && !cat[l.slug].soldOut && l.qty > 0) : [];
   } catch {
     return [];
   }

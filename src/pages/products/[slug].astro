@@ -5,7 +5,7 @@ import Stars from '../../components/Stars.astro';
 import Icon from '../../components/Icon.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import OrderFields from '../../components/OrderFields.astro';
-import { products, categories, discountPct, type Product, imgProps, productVideos } from '../../data/products';
+import { products, categories, discountPct, type Product, imgProps, productVideos, isSoldOut } from '../../data/products';
 import { site, formatPrice } from '../../config';
 
 export function getStaticPaths() {
@@ -14,8 +14,9 @@ export function getStaticPaths() {
 const { product: p } = Astro.props as { product: Product };
 const cat = categories.find((c) => c.slug === p.category)!;
 const pct = discountPct(p);
-const related = products.filter((x) => x.slug !== p.slug).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
+const related = products.filter((x) => x.slug !== p.slug && !isSoldOut(x)).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
 const video = productVideos[p.slug];
+const soldOut = isSoldOut(p);
 // Galerie : les photos, avec la vidéo (s'il y en a une) en 2e position.
 type Media = { kind: 'img'; i: number } | { kind: 'video' };
 const media: Media[] = p.images.map((_, i) => ({ kind: 'img' as const, i }));
@@ -40,7 +41,7 @@ const jsonLd = {
     '@type': 'Offer',
     price: p.price,
     priceCurrency: 'XOF',
-    availability: 'https://schema.org/InStock',
+    availability: soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
     url: new URL(`/products/${p.slug}`, site.url).href,
   },
 };
@@ -63,7 +64,8 @@ const jsonLd = {
           </div>
         ))}
       </div>
-      {pct > 0 && <span class="pill pill-accent gallery-badge">-{pct}%</span>}
+      {soldOut && <span class="pill pill-out gallery-badge">Rupture de stock</span>}
+      {!soldOut && pct > 0 && <span class="pill pill-accent gallery-badge">-{pct}%</span>}
       {media.length > 1 && (
         <div class="thumbs" role="tablist" aria-label="Choisir une photo">
           {media.map((m, k) => m.kind === 'video' && video ? (
@@ -102,6 +104,13 @@ const jsonLd = {
         {p.highlights.map((h) => <li><Icon name="check" size={18} /> {h}</li>)}
       </ul>
 
+      {soldOut ? (
+        <div class="order card soldout-box" id="commander">
+          <h2>Rupture de stock</h2>
+          <p>Ce produit n’est plus disponible pour le moment. Il sera de retour bientôt.</p>
+          <a class="btn btn-primary btn-block" href="/collections">Voir les autres produits</a>
+        </div>
+      ) : (
       <form class="order card" id="commander" novalidate data-express>
         <div class="order-head">
           <h2>Commander maintenant</h2>
@@ -138,6 +147,7 @@ const jsonLd = {
           <li><Icon name="shield" size={18} /> Vérifiez le produit avant de payer</li>
         </ul>
       </form>
+      )}
     </div>
   </section>
 
@@ -200,13 +210,13 @@ const jsonLd = {
     </div>
   </section>
 
-  <div class="sticky-buy" data-sticky>
+  {!soldOut && <div class="sticky-buy" data-sticky>
     <div>
       <strong>{formatPrice(p.price)}</strong>
       <span>Paiement à la livraison</span>
     </div>
     <a class="btn btn-primary" href="#commander">Commander</a>
-  </div>
+  </div>}
 </Base>
 
 <style>
@@ -236,6 +246,9 @@ const jsonLd = {
   .highlights { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
   .highlights li { display: flex; gap: 8px; align-items: flex-start; }
   .highlights :global(svg) { color: var(--wa); flex: none; margin-top: 3px; }
+  .soldout-box h2 { font-size: 1.2rem; margin: 0 0 6px; }
+  .soldout-box p { color: var(--muted); margin: 0 0 14px; }
+  .pill-out { background: #2b2b2b; color: #fff; }
   .order { padding: 20px; border: 1px solid var(--line); background: var(--soft); scroll-margin-top: 84px; }
   .order-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .order-head h2 { font-size: 1.2rem; margin: 0; }
@@ -291,11 +304,12 @@ const jsonLd = {
   const root = document.querySelector<HTMLElement>('.pdp')!;
   const slug = root.dataset.slug!;
   const item = catalog()[slug];
-  const form = document.querySelector<HTMLFormElement>('[data-express]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-express]');
+  track('ViewContent', { content_ids: [slug], value: item.price, currency: 'XOF' });
+  if (form) {
   const qtyInput = form.querySelector<HTMLInputElement>('input[name=qty]')!;
   const totalEl = form.querySelector<HTMLElement>('[data-total]')!;
   const freeEl = form.querySelector<HTMLElement>('[data-free]')!;
-  track('ViewContent', { content_ids: [slug], value: item.price, currency: 'XOF' });
 
   const qty = () => Math.max(1, Math.min(20, parseInt(qtyInput.value, 10) || 1));
   const render = () => {
@@ -316,6 +330,7 @@ const jsonLd = {
   let started = false;
   form.addEventListener('focusin', () => { if (!started) { started = true; track('InitiateCheckout', { content_ids: [slug], value: item.price, currency: 'XOF' }); } });
   form.addEventListener('submit', (e) => { e.preventDefault(); submitOrder(form, [{ slug, qty: qty() }], 'express'); });
+  }
 
   // Galerie : miniatures <-> défilement
   const main = document.querySelector<HTMLElement>('[data-gallery]')!;
@@ -331,8 +346,10 @@ const jsonLd = {
   });
 
   // Barre d'achat collante sur mobile : visible quand le formulaire n'est pas à l'écran
-  const sticky = document.querySelector<HTMLElement>('[data-sticky]')!;
+  const sticky = document.querySelector<HTMLElement>('[data-sticky]');
+  if (form && sticky) {
   document.body.classList.add('has-sticky');
   const io = new IntersectionObserver(([e]) => sticky.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top > 0 || (!e.isIntersecting && e.boundingClientRect.bottom < 0)), { threshold: 0 });
   io.observe(form);
+  }
 </script>

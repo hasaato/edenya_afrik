@@ -5,13 +5,13 @@ import ProductCard from '../components/ProductCard.astro';
 import TrustBar from '../components/TrustBar.astro';
 import Stars from '../components/Stars.astro';
 import Icon from '../components/Icon.astro';
-import { products, shownCategories as categories, byCategory, promoCategory, totalReviews, imgProps, productVideos, homeBanner } from '../data/products';
+import { products, shownCategories as categories, byCategory, promoCategory, totalReviews, imgProps, productVideos, homeBanner, isSoldOut } from '../data/products';
 import { site, formatPrice } from '../config';
 
 // Produit mis en avant : le premier « best-seller », sinon le premier produit en ligne
 const featuredList = products.filter((p) => p.featured);
 const featured = featuredList.length ? featuredList : products;
-const hero = featured[0];
+const hero = featured.find((p) => !isSoldOut(p)) ?? featured[0];
 // Bannière vidéo (voir `homeBanner`) : produit en ligne + vidéo + date pas dépassée
 const bannerProduct = homeBanner && new Date() < new Date(homeBanner.until) ? products.find((p) => p.slug === homeBanner.slug) : undefined;
 const bannerVideo = bannerProduct ? productVideos[bannerProduct.slug] : undefined;
