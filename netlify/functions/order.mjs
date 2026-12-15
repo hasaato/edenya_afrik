@@ -3,6 +3,8 @@
 // et la part du livreur du moment (pour la comptabilité).
 // Variables d'environnement : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 // E-mail de commande : RESEND_API_KEY (+ facultatif ORDER_EMAIL_TO, par défaut l'e-mail de la boutique)
+// Attention : avec l'expéditeur d'essai onboarding@resend.dev, Resend n'envoie QU'À l'adresse du compte Resend (Gmail).
+// Pour recevoir sur une autre adresse : faire suivre depuis Gmail, ou créer le compte Resend avec cette adresse.
 // Facultatif : ORDER_WEBHOOK_URL (copie JSON de chaque commande vers Make, Zapier, n8n…)
 import seed from '../../src/data/seed-products.json' with { type: 'json' };
 
@@ -21,7 +23,7 @@ const SITE = 'https://edenya-afrik.netlify.app';
 async function sendOrderEmail(order, items) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
-  const to = process.env.ORDER_EMAIL_TO || 'mehintomarion@icloud.com';
+  const to = process.env.ORDER_EMAIL_TO || 'mehintomarion503@gmail.com';
   const tel = order.phone.replace(/^\+229(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5');
   const rows = items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${esc(i.product_name)} × ${i.quantity}${i.free_units ? ` <span style="color:#1fa855">(${i.free_units} offert)</span>` : ''}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${fcfa(i.line_total)}</td></tr>`).join('');
   const btn = (href, label, bg) => `<a href="${href}" style="display:inline-block;background:${bg};color:#fff;padding:11px 18px;border-radius:22px;text-decoration:none;font-weight:bold;margin:0 6px 8px 0">${label}</a>`;
