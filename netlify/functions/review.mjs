@@ -64,7 +64,7 @@ export default async (req) => {
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
       body: JSON.stringify({
         from: process.env.ORDER_EMAIL_FROM || 'Edenya-Afrik <onboarding@resend.dev>',
-        to: [process.env.ORDER_EMAIL_TO || 'mehintomarion503@gmail.com'],
+        to: [process.env.ORDER_EMAIL_TO || 'mehintomarion@icloud.com'],
         subject: `⭐ Avis ${rating}/5 — ${product} — ${name}`,
         html,
       }),
