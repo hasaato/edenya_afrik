@@ -191,8 +191,28 @@ const jsonLd = {
           <div><Stars rating={p.rating} size="1.1rem" /><span class="muted">{p.reviews.length} avis vérifiés</span></div>
         </div>
       ) : (
-        <p class="muted">Pas encore d’avis sur ce produit.</p>
+        <p class="muted">Pas encore d’avis sur ce produit. Vous l’avez acheté ? Soyez le premier à donner le vôtre.</p>
       )}
+      <details class="review-box">
+        <summary class="btn btn-ghost">✍️ Donner mon avis</summary>
+        <form class="review-form" data-review novalidate>
+          <div class="rate-row">
+            <span id="rate-lbl">Votre note</span>
+            <div class="rate" role="radiogroup" aria-labelledby="rate-lbl">
+              {[5, 4, 3, 2, 1].map((n) => (<><input type="radio" name="rating" value={n} id={`r${n}`} checked={n === 5} aria-label={`${n} sur 5`} /><label for={`r${n}`} title={`${n} sur 5`}>★</label></>))}
+            </div>
+          </div>
+          <div class="rf-row">
+            <input class="input" name="name" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" required />
+            <input class="input" name="place" maxlength="40" placeholder="Ville (facultatif)" />
+          </div>
+          <textarea class="input" name="text" rows="3" maxlength="600" placeholder="Qu’avez-vous pensé du produit ?" required></textarea>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+          <p class="rf-msg" data-review-msg role="status"></p>
+          <button class="btn btn-primary btn-block" type="submit">Envoyer mon avis</button>
+          <p class="rf-note">Votre avis est publié après vérification par notre équipe.</p>
+        </form>
+      </details>
       {p.reviews.map((r) => (
         <article class="rev">
           <div class="rev-head"><strong>{r.name}</strong><Stars rating={r.rating} size=".8rem" /></div>
@@ -286,6 +306,23 @@ const jsonLd = {
   .rev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .rev-place { font-size: .8rem; }
   .rev p { margin: 6px 0 0; }
+  .review-box { margin-top: 14px; }
+  .review-box summary { list-style: none; display: inline-flex; min-height: 42px; padding: 0 16px; font-size: .9rem; cursor: pointer; }
+  .review-box summary::-webkit-details-marker { display: none; }
+  .review-box[open] summary { display: none; }
+  .review-form { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+  .rf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rate-row { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .9rem; }
+  .rate { position: relative; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+  .rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .rate label { font-size: 1.7rem; line-height: 1; color: #d6d6d6; cursor: pointer; padding: 2px; }
+  .rate input:checked ~ label, .rate label:hover, .rate label:hover ~ label { color: #f5a623; }
+  .rate input:focus-visible + label { outline: 2px solid var(--brand); border-radius: 4px; }
+  .rf-msg { margin: 0; font-size: .88rem; font-weight: 600; }
+  .rf-msg:empty { display: none; }
+  .rf-msg.err { color: #c0392b; }
+  .rf-msg.ok { color: var(--brand); }
+  .rf-note { margin: 0; font-size: .78rem; color: var(--muted); text-align: center; }
   .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(0, 0, 0, .06); transform: translateY(110%); transition: transform .2s; }
   .sticky-buy.show { transform: none; }
   .sticky-buy div { display: grid; line-height: 1.2; }
@@ -343,6 +380,27 @@ const jsonLd = {
   // Vidéo de la galerie : se lance (sans son) quand elle est à l'écran, s'arrête sinon.
   document.querySelectorAll<HTMLVideoElement>('[data-gallery-video]').forEach((v) => {
     new IntersectionObserver(([e]) => { if (e.intersectionRatio > 0.6) v.play().catch(() => {}); else v.pause(); }, { root: main, threshold: [0, 0.6] }).observe(v);
+  });
+
+  // Formulaire « Donner mon avis » : envoyé à la boutique, publié après vérification
+  const rform = document.querySelector<HTMLFormElement>('[data-review]');
+  rform?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = rform.querySelector<HTMLElement>('[data-review-msg]')!;
+    const btn = rform.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const fd = new FormData(rform);
+    const data = Object.fromEntries(fd.entries()) as Record<string, string>;
+    msg.className = 'rf-msg err';
+    if ((data.name || '').trim().length < 2) { msg.textContent = 'Indiquez votre prénom.'; return; }
+    if ((data.text || '').trim().length < 10) { msg.textContent = 'Écrivez quelques mots sur le produit (10 caractères minimum).'; return; }
+    btn.disabled = true; msg.className = 'rf-msg'; msg.textContent = 'Envoi…';
+    try {
+      const r = await fetch('/.netlify/functions/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...data, slug }) });
+      if (!r.ok) throw new Error(String(r.status));
+      rform.innerHTML = '<p class="rf-msg ok">Merci pour votre avis ! Il sera publié après vérification.</p>';
+    } catch {
+      btn.disabled = false; msg.className = 'rf-msg err'; msg.textContent = 'L’envoi n’a pas marché. Réessayez dans un instant.';
+    }
   });
 
   // Barre d'achat collante sur mobile : visible quand le formulaire n'est pas à l'écran

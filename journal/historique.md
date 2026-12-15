@@ -4,6 +4,14 @@ Légende : ✅ En ligne · ⏳ Prête, pas encore en ligne
 
 ---
 
+## Version 22 · 15/12/2026 · ✅ En ligne
+
+Avis clients depuis la page produit.
+- Sous « Avis clients », un bouton « ✍️ Donner mon avis » ouvre un petit formulaire : note en étoiles, prénom, ville (facultatif), avis.
+- L'avis n'est **pas publié tout seul** : il arrive par e-mail à la boutique, avec une ligne prête à copier.
+- Pour le publier : admin → Produits → « Modifier » sur le produit → coller la ligne dans « Avis clients » → Enregistrer → « Publier sur le site ».
+- Si l'e-mail n'arrive pas, vérifier la variable RESEND_API_KEY dans Netlify (la même que pour les commandes).
+
 ## Version 21 · `5302de5` · 15/12/2026 · ✅ En ligne
 
 Rupture de stock.
